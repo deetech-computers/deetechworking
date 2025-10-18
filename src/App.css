@@ -699,6 +699,7 @@ main {
   
   .product-card {
     border-radius: 8px;
+height: 80%;
   }
   
   .product-info {
