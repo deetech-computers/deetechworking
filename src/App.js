@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import Navbar from './components/Layout/Navbar';
@@ -6,364 +6,207 @@ import Footer from './components/Layout/Footer';
 import ProtectedRoute from './components/Auth/ProtectedRoute';
 import LoadingSpinner from './components/LoadingSpinner';
 
-// Import enhanced lazy loading with retry mechanism
-import { 
-  Home, 
-  Products, 
-  ProductDetail, 
-  Cart, 
-  Checkout, 
-  ThankYou, 
-  Account, 
-  Login, 
-  Admin, 
-  Affiliates, 
-  AffiliateDashboard, 
-  Warranty, 
-  PaymentPolicy, 
-  About, 
-  DeliveryPolicy, 
-  ReturnRefundPolicy, 
-  PrivacyPolicy, 
-  TermsOfUse 
-} from './utils/enhancedLazyLoading';
-
-// Import your performance utilities
-import { debounce, throttle, preloadCriticalResources, monitorCoreWebVitals } from './utils/performance';
-import { optimizeImages, preloadCriticalImages } from './utils/imageOptimization';
-import { optimizeMainThread, monitorLongTasks } from './utils/bundleOptimization';
-
 import './App.css';
 import './dark-mode.css';
 
-// ENHANCED: Smooth ScrollToTop component
+// Ultra-reliable ScrollToTop component
 const ScrollToTop = () => {
   const { pathname } = useLocation();
+  const isInitialMount = useRef(true);
+  const hasScrolledRef = useRef(false);
 
+  // Strategy 1: Scroll immediately on mount
   useEffect(() => {
-    const scrollTimer = setTimeout(() => {
+    window.scrollTo(0, 0);
+    hasScrolledRef.current = true;
+  }, []);
+
+  // Strategy 2: Scroll on route changes
+  useEffect(() => {
+    if (!isInitialMount.current) {
       window.scrollTo({
         top: 0,
         left: 0,
         behavior: 'smooth'
       });
-    }, 150);
-
-    return () => clearTimeout(scrollTimer);
+    }
+    isInitialMount.current = false;
   }, [pathname]);
+
+  // Strategy 3: Use requestAnimationFrame for reliable timing
+  useEffect(() => {
+    const scrollImmediately = () => {
+      if (!hasScrolledRef.current) {
+        window.scrollTo(0, 0);
+        hasScrolledRef.current = true;
+      }
+    };
+
+    requestAnimationFrame(scrollImmediately);
+    
+    // Multiple attempts to ensure scroll happens
+    const timeout1 = setTimeout(scrollImmediately, 100);
+    const timeout2 = setTimeout(scrollImmediately, 500);
+
+    return () => {
+      clearTimeout(timeout1);
+      clearTimeout(timeout2);
+    };
+  }, []);
+
+  // Strategy 4: Listen for load event
+  useEffect(() => {
+    const handleLoad = () => {
+      window.scrollTo(0, 0);
+      hasScrolledRef.current = true;
+    };
+
+    if (document.readyState === 'complete') {
+      handleLoad();
+    } else {
+      window.addEventListener('load', handleLoad);
+      return () => window.removeEventListener('load', handleLoad);
+    }
+  }, []);
 
   return null;
 };
 
-// ENHANCED: Chunk Error Fallback Component
-const ChunkErrorFallback = ({ onRetry, error }) => (
-  <div className="chunk-error-fallback">
-    <div className="error-content">
-      <h2>⚠️ Loading Issue</h2>
-      <p>We're having trouble loading this page. This might be due to a poor connection.</p>
-      <div className="error-actions">
-        <button onClick={onRetry} className="btn btn-primary">
-          Try Again
-        </button>
-        <button 
-          onClick={() => window.location.href = '/'} 
-          className="btn btn-secondary"
-        >
-          Go Home
-        </button>
-      </div>
-      {process.env.NODE_ENV === 'development' && (
-        <details className="error-details">
-          <summary>Technical Details</summary>
-          <code>{error?.message || 'Unknown error'}</code>
-        </details>
-      )}
-    </div>
-  </div>
-);
-
-// ENHANCED: Suspense Fallback with Error Boundary
-const OptimizedSuspenseFallback = ({ hasError, onRetry, error }) => {
-  if (hasError) {
-    return <ChunkErrorFallback onRetry={onRetry} error={error} />;
-  }
-
-  return (
-    <div className="global-loading">
-      <LoadingSpinner />
-      <p>Loading amazing content...</p>
-      <div className="skeleton-grid">
-        <div className="skeleton skeleton-image" style={{height: '200px'}}></div>
-        <div className="skeleton skeleton-text"></div>
-        <div className="skeleton skeleton-text" style={{width: '80%'}}></div>
-        <div className="skeleton skeleton-text" style={{width: '60%'}}></div>
-      </div>
-    </div>
-  );
-};
-
-// ENHANCED: Route-specific error boundary
-const RouteErrorBoundary = ({ children, onRetry }) => {
-  const [hasError, setHasError] = useState(false);
-  const [error, setError] = useState(null);
+// Enhanced Scroll Manager for additional reliability
+const ScrollManager = () => {
+  const location = useLocation();
+  const previousPathname = useRef(location.pathname);
 
   useEffect(() => {
-    if (hasError) {
-      const timer = setTimeout(() => {
-        setHasError(false);
-        setError(null);
-      }, 3000);
+    // Only scroll if it's a new page (not back/forward navigation)
+    if (location.pathname !== previousPathname.current) {
+      // Multiple scroll attempts for reliability
+      const scrollAttempts = [
+        () => window.scrollTo(0, 0), // Immediate
+        () => setTimeout(() => window.scrollTo(0, 0), 50),
+        () => setTimeout(() => window.scrollTo(0, 0), 200)
+      ];
 
-      return () => clearTimeout(timer);
+      scrollAttempts.forEach(attempt => attempt());
     }
-  }, [hasError]);
+    
+    previousPathname.current = location.pathname;
+  }, [location.pathname]);
 
-  const handleRetry = () => {
-    setHasError(false);
-    setError(null);
-    onRetry?.();
-  };
-
-  return (
-    <ErrorBoundary
-      onError={(error, errorInfo) => {
-        setHasError(true);
-        setError(error);
-        console.error('Route Error:', error, errorInfo);
-      }}
-      fallback={<OptimizedSuspenseFallback hasError={true} onRetry={handleRetry} error={error} />}
-    >
-      {children}
-    </ErrorBoundary>
-  );
+  return null;
 };
 
-// Simple Error Boundary component
-class ErrorBoundary extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = { hasError: false, error: null };
+// Lazy load all pages for better performance
+const Home = lazy(() => import('./pages/Home'));
+const Products = lazy(() => import('./pages/Products'));
+const ProductDetail = lazy(() => import('./pages/ProductDetail'));
+const Cart = lazy(() => import('./pages/Cart'));
+const Checkout = lazy(() => import('./pages/Checkout'));
+const ThankYou = lazy(() => import('./pages/ThankYou'));
+const Account = lazy(() => import('./pages/Account'));
+const Login = lazy(() => import('./pages/Login'));
+const Admin = lazy(() => import('./pages/Admin'));
+const Affiliates = lazy(() => import('./pages/Affiliates'));
+const Warranty = lazy(() => import('./pages/Warranty'));
+const PaymentPolicy = lazy(() => import('./pages/PaymentPolicy'));
+const About = lazy(() => import('./pages/About'));
+const AffiliateDashboard = lazy(() => import('./pages/AffiliateDashboard'));
+const DeliveryPolicy = lazy(() => import('./pages/DeliveryPolicy'));
+const ReturnRefundPolicy = lazy(() => import('./pages/ReturnRefundPolicy'));
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
+const TermsOfUse = lazy(() => import('./pages/TermsOfUse'));
+
+// Enhanced preload function for critical routes
+const preloadRoute = (routeImport) => {
+  if (typeof window !== 'undefined') {
+    routeImport();
   }
+};
 
-  static getDerivedStateFromError(error) {
-    return { hasError: true, error };
-  }
-
-  componentDidCatch(error, errorInfo) {
-    this.props.onError?.(error, errorInfo);
-  }
-
-  render() {
-    if (this.state.hasError) {
-      return this.props.fallback || <div>Something went wrong.</div>;
-    }
-
-    return this.props.children;
-  }
-}
-
-// ENHANCED: Route Preloader with Chunk Recovery
-const useRoutePreloader = () => {
-  useEffect(() => {
-    const preloadMap = {
-      '/products': () => import('./pages/Products'),
-      '/cart': () => import('./pages/Cart'),
-      '/account': () => import('./pages/Account'),
-      '/checkout': () => import('./pages/Checkout'),
-      '/affiliates': () => import('./pages/Affiliates'),
-      '/admin': () => import('./pages/Admin'),
-      '/affiliate-dashboard': () => import('./pages/AffiliateDashboard'),
-      '/product': () => import('./pages/ProductDetail'),
-    };
-
-    const preloadWithRetry = async (preloadFn, retries = 2) => {
-      try {
-        await preloadFn();
-      } catch (error) {
-        if (retries > 0) {
-          setTimeout(() => preloadWithRetry(preloadFn, retries - 1), 1000);
-        }
-      }
-    };
-
-    const throttledPreload = throttle(preloadWithRetry, 500);
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          const link = entry.target;
-          const href = link.getAttribute('href');
-          
-          Object.entries(preloadMap).forEach(([path, preloadFn]) => {
-            if (href.startsWith(path)) {
-              throttledPreload(preloadFn);
-            }
-          });
-        }
+// Enhanced route preloading with better performance
+const setupRoutePreloading = () => {
+  if (typeof window !== 'undefined') {
+    const preloadProducts = () => preloadRoute(() => import('./pages/Products'));
+    const preloadAccount = () => preloadRoute(() => import('./pages/Account'));
+    const preloadCart = () => preloadRoute(() => import('./pages/Cart'));
+    
+    // Preload on hover for better UX
+    const setupLinkPreload = (selector, preloadFn) => {
+      const links = document.querySelectorAll(selector);
+      links.forEach(link => {
+        link.addEventListener('mouseenter', preloadFn, { once: true });
+        link.addEventListener('touchstart', preloadFn, { once: true });
       });
-    }, { rootMargin: '200px' });
-
-    const observeLinks = () => {
-      try {
-        const links = document.querySelectorAll('a[href^="/"]');
-        links.forEach(link => {
-          observer.observe(link);
-        });
-      } catch (error) {
-        console.warn('Link observation failed:', error);
-      }
     };
-
-    observeLinks();
-
-    const mutationObserver = new MutationObserver((mutations) => {
-      mutations.forEach((mutation) => {
-        if (mutation.addedNodes.length) {
-          observeLinks();
-        }
-      });
-    });
-
-    mutationObserver.observe(document.body, {
-      childList: true,
-      subtree: true
-    });
-
-    return () => {
-      observer.disconnect();
-      mutationObserver.disconnect();
-    };
-  }, []);
+    
+    setupLinkPreload('a[href="/products"]', preloadProducts);
+    setupLinkPreload('a[href="/account"]', preloadAccount);
+    setupLinkPreload('a[href="/cart"]', preloadCart);
+  }
 };
 
 function App() {
-  useRoutePreloader();
-  const [retryKey, setRetryKey] = useState(0);
+  const appInitializedRef = useRef(false);
 
-  // Initialize performance utilities
+  // Enhanced initialization with aggressive scroll management
   useEffect(() => {
-    preloadCriticalResources();
-    monitorCoreWebVitals();
-    monitorLongTasks();
+    if (appInitializedRef.current) return;
+    appInitializedRef.current = true;
 
-    // Add resource hints for better performance
-    const addResourceHints = () => {
-      const domains = [
-        'https://supabase.co',
-        'https://fonts.googleapis.com',
-        'https://fonts.gstatic.com'
-      ];
-
-      domains.forEach(domain => {
-        const existingLink = document.querySelector(`link[href="${domain}"]`);
-        if (!existingLink) {
-          const link = document.createElement('link');
-          link.rel = 'preconnect';
-          link.href = domain;
-          link.crossOrigin = 'true';
-          document.head.appendChild(link);
-        }
-      });
+    // Aggressive scroll strategy on app load
+    const forceScrollToTop = () => {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
     };
 
-    addResourceHints();
+    // Multiple attempts to ensure scroll happens
+    forceScrollToTop(); // Immediate
+    
+    const attempts = [50, 100, 200, 500];
+    attempts.forEach(delay => {
+      setTimeout(forceScrollToTop, delay);
+    });
 
-    // Preload critical chunks
-    const preloadCriticalChunks = async () => {
-      try {
-        await Promise.allSettled([
-          import('./pages/Home'),
-          import('./pages/Products'),
-          import('./pages/Cart')
-        ]);
-        console.log('Critical chunks preloaded successfully');
-      } catch (error) {
-        console.warn('Some chunk preloads failed:', error);
-      }
-    };
-
-    preloadCriticalChunks();
-
-    // Delay non-critical optimizations
-    setTimeout(() => {
-      preloadCriticalImages();
-      optimizeImages();
-    }, 1000);
-
-    // Handle chunk loading errors globally
-    const handleChunkError = (event) => {
-      if (event.error && event.error.name === 'ChunkLoadError') {
-        console.warn('Chunk load error detected:', event.error);
-        // Force reload if chunk is missing
-        if (event.error.message.includes('missing')) {
-          setTimeout(() => {
-            window.location.reload();
-          }, 2000);
-        }
-      }
-    };
-
-    window.addEventListener('error', handleChunkError);
-
-    return () => {
-      window.removeEventListener('error', handleChunkError);
-    };
+    // Clear any stored scroll positions
+    sessionStorage.removeItem('lastScrollPosition');
+    localStorage.removeItem('scrollPosition');
+    
+    // Setup preloading with delay
+    const timer = setTimeout(setupRoutePreloading, 1000);
+    
+    // Preload critical routes
+    preloadRoute(() => import('./pages/Home'));
+    preloadRoute(() => import('./pages/Products'));
+    
+    return () => clearTimeout(timer);
   }, []);
-
-  const handleRouteRetry = () => {
-    setRetryKey(prev => prev + 1);
-  };
 
   return (
     <AuthProvider>
       <Router>
-        <div className="App" key={retryKey}>
+        <div className="App">
           <ScrollToTop />
+          <ScrollManager />
           <Navbar />
           <main className="main-content">
-            <Suspense fallback={<OptimizedSuspenseFallback />}>
+            <Suspense 
+              fallback={
+                <div className="global-loading">
+                  <LoadingSpinner />
+                  <p>Loading amazing content...</p>
+                </div>
+              }
+            >
               <Routes>
-                <Route path="/" element={
-                  <RouteErrorBoundary onRetry={handleRouteRetry}>
-                    <Home />
-                  </RouteErrorBoundary>
-                } />
-                
-                <Route path="/products" element={
-                  <RouteErrorBoundary onRetry={handleRouteRetry}>
-                    <Products />
-                  </RouteErrorBoundary>
-                } />
-                
-                <Route path="/product/:id" element={
-                  <RouteErrorBoundary onRetry={handleRouteRetry}>
-                    <ProductDetail />
-                  </RouteErrorBoundary>
-                } />
-                
-                <Route path="/cart" element={
-                  <RouteErrorBoundary onRetry={handleRouteRetry}>
-                    <Cart />
-                  </RouteErrorBoundary>
-                } />
-                
-                <Route path="/checkout" element={
-                  <RouteErrorBoundary onRetry={handleRouteRetry}>
-                    <Checkout />
-                  </RouteErrorBoundary>
-                } />
-                
-                <Route path="/thank-you" element={
-                  <RouteErrorBoundary onRetry={handleRouteRetry}>
-                    <ThankYou />
-                  </RouteErrorBoundary>
-                } />
-                
-                <Route path="/login" element={
-                  <RouteErrorBoundary onRetry={handleRouteRetry}>
-                    <Login />
-                  </RouteErrorBoundary>
-                } />
+                {/* Public Routes */}
+                <Route path="/" element={<Home />} />
+                <Route path="/products" element={<Products />} />
+                <Route path="/product/:id" element={<ProductDetail />} />
+                <Route path="/cart" element={<Cart />} />
+                <Route path="/checkout" element={<Checkout />} />
+                <Route path="/thank-you" element={<ThankYou />} />
+                <Route path="/login" element={<Login />} />
                 
                 {/* Policy & Info Pages */}
                 <Route path="/warranty" element={<Warranty />} />
@@ -427,37 +270,38 @@ function App() {
   );
 }
 
-// Enhanced error boundary with chunk error handling
+// Enhanced Error Boundary with better error handling
 class AppErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
     this.state = { 
       hasError: false,
-      errorInfo: null,
-      errorTime: null
+      error: null,
+      errorInfo: null
     };
   }
 
   static getDerivedStateFromError(error) {
-    return { 
-      hasError: true,
-      errorTime: new Date().toISOString()
-    };
+    return { hasError: true };
   }
 
   componentDidCatch(error, errorInfo) {
     console.error('App Error:', error, errorInfo);
-    this.setState({ errorInfo });
+    this.setState({
+      error: error,
+      errorInfo: errorInfo
+    });
     
-    // Handle chunk loading errors specifically
-    if (error.name === 'ChunkLoadError' || error.message.includes('chunk')) {
-      console.warn('Chunk loading error detected, will attempt recovery');
-      // Force page reload after delay for chunk errors
-      setTimeout(() => {
-        window.location.reload();
-      }, 3000);
-    }
+    // Scroll to top on error
+    window.scrollTo(0, 0);
   }
+
+  handleReload = () => {
+    // Clear storage and reload
+    sessionStorage.clear();
+    localStorage.removeItem('lastScrollPosition');
+    window.location.reload();
+  };
 
   render() {
     if (this.state.hasError) {
@@ -465,10 +309,10 @@ class AppErrorBoundary extends React.Component {
         <div className="error-fallback">
           <div className="error-content">
             <h1>Something went wrong</h1>
-            <p>We're having trouble loading the application.</p>
+            <p>We're sorry, but something went wrong. Please try refreshing the page.</p>
             <div className="error-actions">
               <button 
-                onClick={() => window.location.reload()} 
+                onClick={this.handleReload} 
                 className="btn btn-primary"
               >
                 Refresh Page
@@ -480,9 +324,10 @@ class AppErrorBoundary extends React.Component {
                 Go Home
               </button>
             </div>
-            {process.env.NODE_ENV === 'development' && this.state.errorInfo && (
+            {process.env.NODE_ENV === 'development' && this.state.error && (
               <details className="error-details">
                 <summary>Error Details (Development)</summary>
+                <pre>{this.state.error.toString()}</pre>
                 <pre>{this.state.errorInfo.componentStack}</pre>
               </details>
             )}
@@ -495,7 +340,7 @@ class AppErrorBoundary extends React.Component {
   }
 }
 
-// Export with error boundary
+// Export with enhanced error boundary
 export default function AppWithErrorBoundary() {
   return (
     <AppErrorBoundary>

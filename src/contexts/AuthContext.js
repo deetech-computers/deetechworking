@@ -7,13 +7,11 @@ export function useAuth() {
   return useContext(AuthContext);
 }
 
-// Toast Notification Component
 const ToastNotification = ({ message, type = 'success', onClose }) => {
   useEffect(() => {
     const timer = setTimeout(() => {
       onClose();
     }, 4000);
-
     return () => clearTimeout(timer);
   }, [onClose]);
 
@@ -38,57 +36,34 @@ export function AuthProvider({ children }) {
     initializeAuth();
   }, []);
 
-  const showToast = (message, type = 'success') => {
-    setToast({ message, type });
-  };
-
-  const closeToast = () => {
-    setToast(null);
-  };
+  const showToast = (message, type = 'success') => setToast({ message, type });
+  const closeToast = () => setToast(null);
 
   const initializeAuth = async () => {
     try {
-      console.log('🔄 Initializing authentication...');
-      
-      // Get initial session
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-      
       if (sessionError) {
-        console.error('❌ Session error:', sessionError);
         showToast('Authentication error. Please refresh the page.', 'error');
       } else if (session) {
-        console.log('✅ User session found:', session.user.email);
         setUser(session.user);
-        
-        // If this is the admin user and doesn't have metadata, add it
         if (session.user.email === 'cartadaniel01@gmail.com' && !session.user.user_metadata?.role) {
           await updateAdminMetadata();
         }
       } else {
-        console.log('ℹ️ No active session found');
         setUser(null);
       }
-      
       setLoading(false);
 
-      // Listen for auth changes - REMOVED WELCOME BACK TOAST
       const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-        console.log('🔐 Auth state changed:', event, session?.user?.email);
-        
-        // REMOVED: if (event === 'SIGNED_IN') {
-        // REMOVED:   showToast(`Welcome back, ${session.user.email}!`, 'success');
-        // REMOVED: } else 
         if (event === 'SIGNED_OUT') {
           showToast('You have been signed out', 'info');
         }
-        
         setUser(session?.user ?? null);
         setLoading(false);
       });
 
       return () => subscription.unsubscribe();
-    } catch (error) {
-      console.error('❌ Auth initialization error:', error);
+    } catch {
       showToast('Failed to initialize authentication', 'error');
       setLoading(false);
     }
@@ -96,8 +71,7 @@ export function AuthProvider({ children }) {
 
   const updateAdminMetadata = async () => {
     try {
-      console.log('🔄 Updating admin metadata...');
-      const { data, error } = await supabase.auth.updateUser({
+      await supabase.auth.updateUser({
         data: {
           role: 'admin',
           firstName: 'Daniel',
@@ -105,83 +79,46 @@ export function AuthProvider({ children }) {
           phone: '+233591755964'
         }
       });
-      
-      if (error) throw error;
-      console.log('✅ Admin metadata updated successfully');
-    } catch (error) {
-      console.error('❌ Error updating admin metadata:', error);
+    } catch {
+      /* silently fail */
     }
   };
 
   const signUp = async (email, password, userData) => {
     try {
-      console.log('👤 Creating account for:', email);
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: {
-          data: userData,
-          emailRedirectTo: `${window.location.origin}/account`
-        }
+        options: { data: userData, emailRedirectTo: `${window.location.origin}/account` }
       });
-      
       if (error) throw error;
-      
-      showToast('Account created successfully! Please check your email to verify your account.', 'success');
+      showToast('Account created successfully! Please check your email.', 'success');
       return { data, error: null };
     } catch (error) {
-      console.error('❌ Sign up error:', error);
-      
-      let errorMessage = 'Failed to create account';
-      if (error.message.includes('User already registered')) {
-        errorMessage = 'An account with this email already exists';
-      } else if (error.message.includes('Password should be at least')) {
-        errorMessage = 'Password must be at least 6 characters long';
-      } else if (error.message.includes('Invalid email')) {
-        errorMessage = 'Please enter a valid email address';
-      }
-      
-      showToast(errorMessage, 'error');
+      let message = 'Failed to create account';
+      if (error.message.includes('User already registered')) message = 'Account already exists';
+      else if (error.message.includes('Password')) message = 'Password must be at least 6 characters';
+      else if (error.message.includes('Invalid email')) message = 'Invalid email address';
+      showToast(message, 'error');
       return { data: null, error };
     }
   };
 
   const signIn = async (email, password) => {
     try {
-      console.log('🔐 Attempting sign in for:', email);
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-      
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
-        console.error('❌ Sign in error:', error.message);
-        
-        // Provide more specific error messages
-        let errorMessage = 'Failed to sign in';
-        if (error.message.includes('Invalid login credentials')) {
-          errorMessage = 'Invalid email or password. Please check your credentials.';
-        } else if (error.message.includes('Email not confirmed')) {
-          errorMessage = 'Please check your email to confirm your account before signing in.';
-        } else if (error.message.includes('Email rate limit exceeded')) {
-          errorMessage = 'Too many attempts. Please try again in a few minutes.';
-        }
-        
-        throw new Error(errorMessage);
+        let message = 'Failed to sign in';
+        if (error.message.includes('Invalid login')) message = 'Invalid email or password';
+        else if (error.message.includes('not confirmed')) message = 'Please confirm your email first';
+        else if (error.message.includes('rate limit')) message = 'Too many attempts. Try later.';
+        throw new Error(message);
       }
-      
-      console.log('✅ Sign in successful:', data.user.email);
-      // REMOVED: Welcome back toast from sign in as well
-      // showToast(`Welcome back, ${data.user.email.split('@')[0]}!`, 'success');
-      
-      // If admin user logs in without metadata, update it
       if (data.user.email === 'cartadaniel01@gmail.com' && !data.user.user_metadata?.role) {
         await updateAdminMetadata();
       }
-      
       return { data, error: null };
     } catch (error) {
-      console.error('❌ Sign in error:', error);
       showToast(error.message, 'error');
       return { data: null, error };
     }
@@ -189,56 +126,41 @@ export function AuthProvider({ children }) {
 
   const signInWithGoogle = async () => {
     try {
-      console.log('🔐 Starting Google OAuth flow');
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
-        options: {
-          redirectTo: `${window.location.origin}/account`
-        }
+        options: { redirectTo: `${window.location.origin}/account` }
       });
-      
       if (error) throw error;
-      
       showToast('Redirecting to Google...', 'info');
       return { data, error: null };
-    } catch (error) {
-      console.error('❌ Google sign in error:', error);
+    } catch {
       showToast('Failed to sign in with Google', 'error');
-      return { data: null, error };
+      return { data: null, error: true };
     }
   };
 
   const signOut = async () => {
     try {
-      console.log('🚪 Signing out user');
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
-      
       setUser(null);
-      showToast('You have been signed out successfully', 'info');
+      showToast('Signed out successfully', 'info');
       return { error: null };
-    } catch (error) {
-      console.error('❌ Sign out error:', error);
+    } catch {
       showToast('Failed to sign out', 'error');
-      return { error };
+      return { error: true };
     }
   };
 
   const updateProfile = async (updates) => {
     try {
-      console.log('📝 Updating user profile');
-      const { data, error } = await supabase.auth.updateUser({
-        data: updates
-      });
-      
+      const { data, error } = await supabase.auth.updateUser({ data: updates });
       if (error) throw error;
-      
       showToast('Profile updated successfully!', 'success');
       return { data, error: null };
-    } catch (error) {
-      console.error('❌ Update profile error:', error);
+    } catch {
       showToast('Failed to update profile', 'error');
-      return { data: null, error };
+      return { data: null, error: true };
     }
   };
 
@@ -261,10 +183,10 @@ export function AuthProvider({ children }) {
   return (
     <AuthContext.Provider value={value}>
       {toast && (
-        <ToastNotification 
-          message={toast.message} 
-          type={toast.type} 
-          onClose={closeToast} 
+        <ToastNotification
+          message={toast.message}
+          type={toast.type}
+          onClose={closeToast}
         />
       )}
       {!loading && children}
