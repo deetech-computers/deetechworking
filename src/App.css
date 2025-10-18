@@ -19,6 +19,9 @@ div[class*="wrapper"] {
   z-index: 1000 !important;
   background-color: var(--white) !important;
 }
+html {
+  scroll-behavior: smooth;
+}
 
 /* Remove overflow from all potential parents */
 body,
@@ -28,6 +31,7 @@ html,
 main {
   overflow: visible !important;
   height: auto !important;
+  
 }
 
 main {
@@ -15166,3 +15170,57 @@ button:focus-visible {
     right: 0.25rem;
   }
 }
+
+
+
+
+
+/* Add to App.css */
+.image-loading {
+  opacity: 0.5;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+}
+
+.image-loaded {
+  opacity: 1;
+  transition: opacity 0.3s ease-in-out;
+}
+
+.image-error {
+  opacity: 0.7;
+  filter: grayscale(100%);
+}
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.global-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+  padding: 2rem;
+}
+
+.error-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem;
+  text-align: center;
+}
+
+.error-content {
+  max-width: 500px;
+}
+
