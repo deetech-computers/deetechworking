@@ -785,45 +785,52 @@ const ProductDetail = () => {
           </div>
         </div>
       </div>
-
-      {relatedProducts.length > 0 && (
-        <section className="related-products">
-          <h2>Related Products</h2>
-          <div className="products-grid">
-            {relatedProducts.map(relatedProduct => (
-              <div key={relatedProduct.id} className="product-card">
-                <div className="product-image-container">
-                  <img 
-                    src={relatedProduct.image_url || '/api/placeholder/300/200'} 
-                    alt={relatedProduct.name}
-                    className="product-image"
-                  />
-                </div>
-                <div className="product-info">
-                  <h3 className="product-title">{relatedProduct.name}</h3>
-                  <p className="product-specs">{relatedProduct.short_description}</p>
-                  <p className="product-price">GH₵ {parseFloat(relatedProduct.price).toLocaleString()}</p>
-                  <div className="product-actions">
-                    <button 
-                      className="btn btn-small"
-                      onClick={() => addRelatedToCart(relatedProduct)}
-                      disabled={relatedProduct.stock_quantity === 0}
-                    >
-                      {relatedProduct.stock_quantity === 0 ? 'Out of Stock' : 'Add to Cart'}
-                    </button>
-                    <Link 
-                      to={`/product/${relatedProduct.id}`}
-                      className="btn btn-small btn-secondary"
-                    >
-                      View Details
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            ))}
+      
+{relatedProducts.length > 0 && (
+  <section className="related-products">
+    <h2>Related Products</h2>
+    <div className="products-grid">
+      {relatedProducts.map(relatedProduct => (
+        <div key={relatedProduct.id} className="product-card">
+          <div className="product-image-container">
+            <img 
+              src={relatedProduct.image_url || '/api/placeholder/300/200'} 
+              alt={relatedProduct.name}
+              className="product-image"
+              loading="lazy"
+            />
           </div>
-        </section>
-      )}
+          <div className="product-info">
+            <h3 className="product-title">{relatedProduct.name}</h3>
+            <p className="product-specs">
+              {relatedProduct.short_description || 
+               (relatedProduct.description?.substring(0, 100) + '...') || 
+               'No description available'}
+            </p>
+            <p className="product-price">
+              GH₵ {parseFloat(relatedProduct.price).toLocaleString()}
+            </p>
+            <div className="product-actions">
+              <button 
+                className="btn btn-small"
+                onClick={() => addRelatedToCart(relatedProduct)}
+                disabled={relatedProduct.stock_quantity === 0}
+              >
+                {relatedProduct.stock_quantity === 0 ? 'Out of Stock' : 'Add to Cart'}
+              </button>
+              <Link 
+                to={`/product/${relatedProduct.id}`}
+                className="btn btn-small btn-secondary"
+              >
+                View Details
+              </Link>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+)}
     </div>
   );
 };

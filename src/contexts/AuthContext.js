@@ -71,13 +71,14 @@ export function AuthProvider({ children }) {
       
       setLoading(false);
 
-      // Listen for auth changes
+      // Listen for auth changes - REMOVED WELCOME BACK TOAST
       const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
         console.log('🔐 Auth state changed:', event, session?.user?.email);
         
-        if (event === 'SIGNED_IN') {
-          showToast(`Welcome back, ${session.user.email}!`, 'success');
-        } else if (event === 'SIGNED_OUT') {
+        // REMOVED: if (event === 'SIGNED_IN') {
+        // REMOVED:   showToast(`Welcome back, ${session.user.email}!`, 'success');
+        // REMOVED: } else 
+        if (event === 'SIGNED_OUT') {
           showToast('You have been signed out', 'info');
         }
         
@@ -170,7 +171,8 @@ export function AuthProvider({ children }) {
       }
       
       console.log('✅ Sign in successful:', data.user.email);
-      showToast(`Welcome back, ${data.user.email.split('@')[0]}!`, 'success');
+      // REMOVED: Welcome back toast from sign in as well
+      // showToast(`Welcome back, ${data.user.email.split('@')[0]}!`, 'success');
       
       // If admin user logs in without metadata, update it
       if (data.user.email === 'cartadaniel01@gmail.com' && !data.user.user_metadata?.role) {

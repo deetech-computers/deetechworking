@@ -699,7 +699,6 @@ main {
   
   .product-card {
     border-radius: 8px;
-height: 80%;
   }
   
   .product-info {
@@ -15225,3 +15224,122 @@ button:focus-visible {
   max-width: 500px;
 }
 
+/* Scoped Related Products Section */
+.related-products {
+  margin-top: 3rem;
+  width: 100%;
+}
+
+.related-products h2 {
+  margin-bottom: 1.5rem;
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.related-products .products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Scoped product cards */
+.related-products .product-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 400px;
+  background: var(--white);
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  overflow: hidden;
+  transition: transform 0.2s ease;
+}
+
+.related-products .product-card:hover {
+  transform: translateY(-2px);
+}
+
+.related-products .product-image-container {
+  width: 100%;
+  height: 200px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.related-products .product-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.related-products .product-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  gap: 0.8rem;
+}
+
+.related-products .product-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.related-products .product-specs {
+  color: var(--light-text);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  margin: 0;
+  flex: 1;
+}
+
+.related-products .product-price {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: var(--primary-color);
+  margin: 0.5rem 0;
+}
+
+.related-products .product-actions {
+  display: flex;
+  gap: 0.8rem;
+  margin-top: auto;
+  flex-wrap: wrap;
+}
+
+.related-products .product-actions .btn {
+  flex: 1;
+  min-width: 120px;
+  text-align: center;
+  padding: 0.6rem 1rem;
+  font-size: 0.85rem;
+}
+
+/* Scoped mobile fixes */
+@media (max-width: 480px) {
+  .related-products .products-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .related-products .product-card {
+    min-height: 380px;
+  }
+  
+  .related-products .product-actions {
+    flex-direction: column;
+  }
+  
+  .related-products .product-actions .btn {
+    min-width: 100%;
+  }
+}
+
+/* Ensure no extra space */
+.related-products:last-child {
+  margin-bottom: 2rem;
+}
