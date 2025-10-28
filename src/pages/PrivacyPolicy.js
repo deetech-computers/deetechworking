@@ -1,5 +1,8 @@
 import React from 'react';
 import { Shield, Eye, Lock, Database, Users, Mail, Phone, Building } from 'lucide-react';
+import '../App.css';
+import '../styles/privacy.css';
+import '../styles/warranty.css';
 
 const PrivacyPolicy = () => {
   return (

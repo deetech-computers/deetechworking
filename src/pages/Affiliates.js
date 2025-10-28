@@ -2,11 +2,18 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../config/supabase';
+import '../App.css';
+import '../styles/affiliates.css';
+import '../styles/affiliateregistration.css';
+
 import { 
   Users, TrendingUp, DollarSign, Share2, MessageCircle, ArrowRight, Gift, 
   Check, Copy, ShoppingCart, Wallet, Target, Award, BarChart3 
 } from 'lucide-react';
 import AffiliateRegistration from '../components/AffiliateRegistration';
+
+
+
 
 // Safe clipboard utility with multiple fallbacks
 const safeCopyToClipboard = async (text) => {
@@ -222,6 +229,7 @@ const Affiliates = () => {
   const performanceTier = getPerformanceTier(affiliateEarnings?.lifetime_commission);
 
   return (
+     <div className="affiliate-tabs">
     <div className="container">
       {/* Navigation Tabs */}
       <div className="affiliate-tabs">
@@ -790,7 +798,7 @@ const Affiliates = () => {
           </div>
         </div>
       )}
-
+</div>
     </div>
   );
 };

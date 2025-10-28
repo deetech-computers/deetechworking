@@ -1,11 +1,36 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../config/supabase';
+import { 
+  Laptop, 
+  Smartphone, 
+  Monitor, 
+  Headphones, 
+  HardDrive, 
+  Printer,
+  ArrowRight,
+  Check,
+  X,
+  ShoppingCart,
+  Eye,
+  TrendingUp,
+  Users,
+  DollarSign,
+  Star,
+  Award,
+  ThumbsUp
+} from 'lucide-react';
+import '../styles/products.css'; // Add this line
+import '../App.css';
+import '../styles/Home.css';
 
 // Toast Notification Component
 const ToastNotification = ({ message, type = 'success', onClose }) => {
   useEffect(() => {
-    const timer = setTimeout(onClose, 3000);
+    const timer = setTimeout(() => {
+      onClose();
+    }, 4000);
+
     return () => clearTimeout(timer);
   }, [onClose]);
 
@@ -13,302 +38,452 @@ const ToastNotification = ({ message, type = 'success', onClose }) => {
     <div className={`toast-notification ${type}`}>
       <div className="toast-content">
         <span className="toast-message">{message}</span>
-        <button onClick={onClose} className="toast-close" aria-label="Close notification">×</button>
+        <button onClick={onClose} className="toast-close">
+          ×
+        </button>
       </div>
     </div>
   );
 };
 
-// Product Card Component
+// Optimized Product Card Component - Premium Design
 const ProductCard = React.memo(({ product, onAddToCart }) => {
   const [imageError, setImageError] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
 
-  const handleAddToCart = useCallback(() => onAddToCart(product), [onAddToCart, product]);
+  const handleAddToCart = useCallback(() => {
+    onAddToCart(product);
+  }, [onAddToCart, product]);
 
   const imageSrc = useMemo(() => {
-    if (imageError) return '/api/placeholder/300/200';
-    if (!product.image_url || product.image_url.includes('/api/placeholder')) return '/api/placeholder/300/200';
-    if (product.image_url.includes('postimg.cc') || product.image_url.includes('i.postimg.cc')) {
-      return `${product.image_url}?quality=80&format=webp`;
-    }
-    return product.image_url;
+    const getOptimizedImageUrl = (url) => {
+      if (!url || url.includes('/api/placeholder')) return '/api/placeholder/300/300';
+      
+      if (url.includes('postimg.cc') || url.includes('i.postimg.cc')) {
+        return `${url}?quality=80&format=webp`;
+      }
+      
+      return url;
+    };
+
+    return getOptimizedImageUrl(imageError ? '/api/placeholder/300/300' : product.image_url);
   }, [imageError, product.image_url]);
 
+  const handleImageError = useCallback(() => {
+    setImageError(true);
+  }, []);
+
+  const handleImageLoad = useCallback(() => {
+    setImageLoaded(true);
+  }, []);
+
+  const formatPrice = useCallback((price) => {
+    return new Intl.NumberFormat('en-GH', {
+      style: 'currency',
+      currency: 'GHS'
+    }).format(price);
+  }, []);
+
   return (
-    <div className="product-card">
-      <div className="product-image-container">
-        {!imageLoaded && !imageError && <div className="image-placeholder"><div className="loading-shimmer"></div></div>}
-        <img
+    <div 
+      className={`home-product-card ${isHovered ? 'home-product-card-hover' : ''}`}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      <div className="home-product-image-container">
+        {!imageLoaded && !imageError && (
+          <div className="home-image-placeholder">
+            <div className="home-loading-shimmer"></div>
+          </div>
+        )}
+        <img 
           src={imageSrc}
           alt={product.name}
-          className={`product-image ${imageLoaded ? 'loaded' : 'loading'}`}
-          onError={() => setImageError(true)}
-          onLoad={() => setImageLoaded(true)}
+          className={`home-product-image ${imageLoaded ? 'home-loaded' : 'home-loading'}`}
+          onError={handleImageError}
+          onLoad={handleImageLoad}
           loading="lazy"
           width="300"
-          height="200"
+          height="300"
           decoding="async"
         />
+        
+        {product.featured && (
+          <div className="home-featured-badge">
+            <Award size={12} />
+            <span>Featured</span>
+          </div>
+        )}
+        
         {product.stock_quantity === 0 && (
-          <div className="out-of-stock-overlay">
-            <span className="out-of-stock-badge">Out of Stock</span>
+          <div className="home-out-of-stock-overlay">
+            <span className="home-out-of-stock-badge">Out of Stock</span>
           </div>
         )}
       </div>
-      <div className="product-info">
-        <h3 className="product-title">{product.name}</h3>
-        <p className="product-specs">{product.short_description}</p>
-        <p className="product-price">GH₵ {parseFloat(product.price || 0).toFixed(2)}</p>
-        <div className="product-stock-status">
-          {product.stock_quantity > 0
-            ? <span className="in-stock">✅ In Stock ({product.stock_quantity})</span>
-            : <span className="out-of-stock">❌ Out of Stock</span>
-          }
+
+    <div className="home-product-info">
+  <div className="home-product-category">
+    {product.category || 'Electronics'}
+  </div>
+  
+  <h3 className="home-product-title">{product.name}</h3>
+  
+  <p className="home-product-specs">
+    {product.short_description || 'High-quality tech product'}
+  </p>
+  
+  <div className="home-product-price-section">
+    <p className="home-product-price">{formatPrice(product.price || 0)}</p>
+    
+    <div className="home-product-stock">
+      {product.stock_quantity > 0 ? (
+        <span className="home-product-stock-in">
+          <Check size={14} />
+          In Stock ({product.stock_quantity})
+        </span>
+      ) : (
+        <span className="home-product-stock-out">
+          <X size={14} />
+          Out of Stock
+        </span>
+      )}
+    </div>
         </div>
-        <div className="product-actions">
-          <button
-            className={`btn btn-small ${product.stock_quantity === 0 ? 'btn-disabled' : ''}`}
+        
+        <div className="home-product-actions">
+          <button 
+            className={`home-product-btn home-product-btn-primary ${product.stock_quantity === 0 ? 'home-btn-disabled' : ''}`}
             onClick={handleAddToCart}
             disabled={product.stock_quantity === 0}
             aria-label={`Add ${product.name} to cart`}
           >
+            <ShoppingCart size={16} />
             {product.stock_quantity === 0 ? 'Out of Stock' : 'Add to Cart'}
           </button>
-          <Link
+          
+          <Link 
             to={`/product/${product.id}`}
-            className="btn btn-small btn-secondary"
+            className="home-product-btn home-product-btn-secondary"
             aria-label={`View details for ${product.name}`}
           >
-            View Details
+            <Eye size={16} />
+            Details
           </Link>
         </div>
       </div>
     </div>
   );
-}, (prevProps, nextProps) =>
-  prevProps.product.id === nextProps.product.id &&
-  prevProps.product.stock_quantity === nextProps.product.stock_quantity &&
-  prevProps.product.image_url === nextProps.product.image_url &&
-  prevProps.product.price === nextProps.product.price &&
-  prevProps.onAddToCart === nextProps.onAddToCart
-);
+});
 
-// Loading State
+// Loading Component
 const LoadingState = () => (
-  <div className="container">
-    <div className="loading-state">
-      <div className="loading-spinner"></div>
-      <p>Loading amazing products...</p>
+  <div className="home-container">
+    <div className="home-loading-state">
+      <div className="home-loading-spinner"></div>
+      <p>Loading premium products...</p>
     </div>
   </div>
 );
 
-// Category Carousel
-const CategoryCarousel = React.memo(({ onCategorySelect }) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isAnimating, setIsAnimating] = useState(false);
-
+// Premium Category Grid Component
+const CategoryGrid = React.memo(({ onCategorySelect }) => {
   const categories = useMemo(() => [
-    { id: 'laptops', name: 'Laptops & Computers', icon: '💻', description: 'High-performance laptops and desktop computers', color: '#2563eb' },
-    { id: 'phones', name: 'Phones & Tablets', icon: '📱', description: 'Smartphones, tablets and mobile devices', color: '#059669' },
-    { id: 'monitors', name: 'Monitors & Displays', icon: '🖥️', description: 'Computer monitors and display solutions', color: '#7c3aed' },
-    { id: 'accessories', name: 'Accessories', icon: '⌨️', description: 'Keyboards, mice, and computer accessories', color: '#ea580c' },
-    { id: 'storage', name: 'Storage Devices', icon: '💾', description: 'Hard drives, SSDs, and storage solutions', color: '#dc2626' },
-    { id: 'printers', name: 'Printers & Scanners', icon: '🖨️', description: 'Printing and scanning equipment', color: '#0891b2' }
+    {
+      id: 'laptops',
+      name: 'Laptops & Computers',
+      icon: Laptop,
+      description: 'High-performance laptops and desktop computers',
+      color: '#2563eb'
+    },
+    {
+      id: 'phones',
+      name: 'Phones & Tablets',
+      icon: Smartphone,
+      description: 'Smartphones, tablets and mobile devices',
+      color: '#059669'
+    },
+    {
+      id: 'monitors',
+      name: 'Monitors & Displays',
+      icon: Monitor,
+      description: 'Computer monitors and display solutions',
+      color: '#7c3aed'
+    },
+    {
+      id: 'accessories',
+      name: 'Accessories',
+      icon: Headphones,
+      description: 'Keyboards, mice, and computer accessories',
+      color: '#ea580c'
+    },
+    {
+      id: 'storage',
+      name: 'Storage Devices',
+      icon: HardDrive,
+      description: 'Hard drives, SSDs, and storage solutions',
+      color: '#dc2626'
+    },
+    {
+      id: 'printers',
+      name: 'Printers & Scanners',
+      icon: Printer,
+      description: 'Printing and scanning equipment',
+      color: '#0891b2'
+    }
   ], []);
 
-  const getVisibleCategoriesCount = () => (typeof window === 'undefined' ? 4 : window.innerWidth < 768 ? 2 : 4);
-  const [visibleCategories, setVisibleCategories] = useState(getVisibleCategoriesCount());
-  const totalSlides = Math.ceil(categories.length / visibleCategories);
-
-  useEffect(() => {
-    const handleResize = () => setVisibleCategories(getVisibleCategoriesCount());
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  const nextSlide = useCallback(() => {
-    if (isAnimating) return;
-    setIsAnimating(true);
-    setCurrentIndex(prev => (prev + 1) % totalSlides);
-    setTimeout(() => setIsAnimating(false), 500);
-  }, [isAnimating, totalSlides]);
-
-  const prevSlide = useCallback(() => {
-    if (isAnimating) return;
-    setIsAnimating(true);
-    setCurrentIndex(prev => (prev - 1 + totalSlides) % totalSlides);
-    setTimeout(() => setIsAnimating(false), 500);
-  }, [isAnimating, totalSlides]);
-
-  const goToSlide = useCallback((index) => {
-    if (isAnimating) return;
-    setIsAnimating(true);
-    setCurrentIndex(index);
-    setTimeout(() => setIsAnimating(false), 500);
-  }, [isAnimating]);
-
-  useEffect(() => {
-    const interval = setInterval(nextSlide, 5000);
-    return () => clearInterval(interval);
-  }, [nextSlide]);
-
-  const visibleItems = useMemo(() => {
-    const start = currentIndex * visibleCategories;
-    return categories.slice(start, start + visibleCategories);
-  }, [currentIndex, categories, visibleCategories]);
-
-  const filledItems = [...visibleItems];
-  while (filledItems.length < visibleCategories) filledItems.push(null);
-
   return (
-    <section className="category-carousel-section">
-      <div className="container">
-        <div className="section-header">
-          <h2 className="section-title">Shop by Category</h2>
-          <p>Browse our specialized product categories</p>
+    <section className="home-category-section">
+      <div className="home-container">
+        <div className="home-section-header">
+          <h2 className="home-section-title">Shop by Category</h2>
+          <p className="home-section-subtitle">Discover our specialized product categories</p>
         </div>
-
-        <div className="carousel-container">
-          {totalSlides > 1 && (
-            <>
-              <button className="carousel-arrow carousel-arrow-prev" onClick={prevSlide} aria-label="Previous categories">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M15 18L9 12L15 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-              </button>
-              <button className="carousel-arrow carousel-arrow-next" onClick={nextSlide} aria-label="Next categories">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M9 18L15 12L9 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-              </button>
-            </>
-          )}
-        </div>
-
-        <div className="carousel-track">
-          <div className={`carousel-slide ${isAnimating ? 'animating' : ''}`}>
-            {filledItems.map((category, idx) => category ? (
-              <div key={category.id} className="category-card" onClick={() => onCategorySelect(category.id)} style={{ '--accent-color': category.color }}>
-                <div className="category-card-header">
-                  <div className="category-icon-wrapper"><span className="category-icon">{category.icon}</span></div>
-                  <h3 className="category-name">{category.name}</h3>
+        
+        <div className="home-category-grid">
+          {categories.map((category) => {
+            const IconComponent = category.icon;
+            return (
+              <div
+                key={category.id}
+                className="home-category-card"
+                onClick={() => onCategorySelect(category.id)}
+              >
+                <div className="home-category-icon" style={{ backgroundColor: `${category.color}15` }}>
+                  <IconComponent size={32} color={category.color} />
                 </div>
-                <p className="category-description">{category.description}</p>
-                <div className="category-cta">
-                  <span className="browse-text">Browse Products</span>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" className="arrow-icon"><path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                <div className="home-category-content">
+                  <h3 className="home-category-name">{category.name}</h3>
+                  <p className="home-category-description">{category.description}</p>
+                </div>
+                <div className="home-category-arrow">
+                  <ArrowRight size={16} />
                 </div>
               </div>
-            ) : <div key={`empty-${idx}`} className="category-card empty-card" aria-hidden="true"></div>)}
-          </div>
+            );
+          })}
         </div>
-
-        {totalSlides > 1 && (
-          <div className="carousel-indicators">
-            {Array.from({ length: totalSlides }).map((_, idx) => (
-              <button key={idx} className={`indicator ${idx === currentIndex ? 'active' : ''}`} onClick={() => goToSlide(idx)} aria-label={`Go to slide ${idx + 1}`}/>
-            ))}
-          </div>
-        )}
       </div>
     </section>
   );
 });
 
-// --- Products Carousel ---
-const ProductsCarousel = React.memo(({ title, products, viewAllLink, onAddToCart }) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isAnimating, setIsAnimating] = useState(false);
+// Premium Products Grid Section
+const ProductsGridSection = React.memo(({ title, subtitle, products, viewAllLink, onAddToCart }) => {
+  if (products.length === 0) {
+    return null; // Don't show empty sections
+  }
 
-  const getVisibleProductsCount = () => (typeof window === 'undefined' ? 3 : window.innerWidth < 768 ? 1 : 3);
-  const [visibleProducts, setVisibleProducts] = useState(getVisibleProductsCount());
-  const totalSlides = Math.ceil(products.length / visibleProducts);
+  return (
+    <section className="home-products-section">
+      <div className="home-container">
+        <div className="home-section-header">
+          <div className="home-section-title-group">
+            <h2 className="home-section-title">{title}</h2>
+            {subtitle && <p className="home-section-subtitle">{subtitle}</p>}
+          </div>
+          <Link to={viewAllLink} className="home-view-all-link">
+            View All <ArrowRight size={16} />
+          </Link>
+        </div>
+        
+        <div className="home-products-grid">
+          {products.map((product) => (
+            <ProductCard 
+              key={product.id} 
+              product={product} 
+              onAddToCart={onAddToCart}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+});
 
+// Optimized Hero Banner Component with LCP improvements
+const HeroBanner = React.memo(({ banners, currentIndex, onNavigate }) => {
+  const currentBanner = banners[currentIndex] || banners[0] || {};
+  const bannerRef = useRef(null);
+
+  // Preload the first banner image for LCP optimization
   useEffect(() => {
-    const handleResize = () => { setVisibleProducts(getVisibleProductsCount()); setCurrentIndex(0); };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
+    if (currentBanner.displayImage) {
+      const link = document.createElement('link');
+      link.rel = 'preload';
+      link.as = 'image';
+      link.href = currentBanner.displayImage;
+      link.fetchPriority = 'high';
+      document.head.appendChild(link);
+    }
+  }, [currentBanner.displayImage]);
 
-  const nextSlide = useCallback(() => { if (!isAnimating && products.length) { setIsAnimating(true); setCurrentIndex(prev => (prev + 1) % totalSlides); setTimeout(() => setIsAnimating(false), 500); } }, [isAnimating, totalSlides, products.length]);
-  const prevSlide = useCallback(() => { if (!isAnimating && products.length) { setIsAnimating(true); setCurrentIndex(prev => (prev - 1 + totalSlides) % totalSlides); setTimeout(() => setIsAnimating(false), 500); } }, [isAnimating, totalSlides, products.length]);
-  const goToSlide = useCallback((index) => { if (!isAnimating && products.length) { setIsAnimating(true); setCurrentIndex(index); setTimeout(() => setIsAnimating(false), 500); } }, [isAnimating, products.length]);
-
-  useEffect(() => {
-    if (!products.length) return;
-    const interval = setInterval(nextSlide, 6000);
-    return () => clearInterval(interval);
-  }, [nextSlide, products.length]);
-
-  const visibleItems = useMemo(() => {
-    const startIndex = currentIndex * visibleProducts;
-    const items = products.slice(startIndex, startIndex + visibleProducts);
-    while (items.length < visibleProducts) items.push(null);
-    return items;
-  }, [currentIndex, products, visibleProducts]);
-
-  if (!products.length) {
+  if (banners.length === 0) {
     return (
-      <section className="products-carousel-section">
-        <div className="container">
-          <div className="section-header"><h2 className="section-title">{title}</h2><Link to={viewAllLink} className="view-all-link">View All →</Link></div>
-          <div className="empty-section"><p>No {title.toLowerCase()} available at the moment.</p><Link to="/products" className="btn">Browse All Products</Link></div>
+      <section className="home-hero">
+        <div className="home-container">
+          <div className="home-hero-content">
+            <h1 className="home-hero-title">
+              Premium Technology Solutions
+            </h1>
+            <p className="home-hero-subtitle">
+              Discover our curated collection of high-performance computers and accessories
+            </p>
+            <Link to="/products" className="home-hero-cta">
+              Shop All Products <ArrowRight size={20} />
+            </Link>
+          </div>
         </div>
       </section>
     );
   }
 
   return (
-    <section className="products-carousel-section">
-      <div className="container">
-        <div className="section-header"><h2 className="section-title">{title}</h2><Link to={viewAllLink} className="view-all-link">View All →</Link></div>
-        <div className="products-carousel-container">
-          {totalSlides > 1 && (
-            <>
-              <button className="products-carousel-arrow products-carousel-arrow-prev" onClick={prevSlide} aria-label={`Previous ${title}`}>‹</button>
-              <button className="products-carousel-arrow products-carousel-arrow-next" onClick={nextSlide} aria-label={`Next ${title}`}>›</button>
-            </>
-          )}
+    <section className="home-hero" ref={bannerRef}>
+      {/* Critical LCP Image - Optimized for performance */}
+      <img
+        src={currentBanner.displayImage}
+        alt={currentBanner.title || 'Premium Technology Solutions'}
+        className="home-hero-bg-image"
+        fetchPriority="high"
+        loading="eager"
+        width="1920"
+        height="600"
+        decoding="sync"
+      />
+      <div className="home-hero-overlay"></div>
+      <div className="home-container">
+        <div className="home-hero-content">
+          <h1 className="home-hero-title">
+            {currentBanner.title || 'Premium Technology Solutions'}
+          </h1>
+          <p className="home-hero-subtitle">
+            {currentBanner.description || 'Discover our curated collection of high-performance computers and accessories'}
+          </p>
+          <Link to="/products" className="home-hero-cta">
+            Shop Now <ArrowRight size={20} />
+          </Link>
         </div>
-        <div className="products-carousel-track">
-          <div className={`products-carousel-slide ${isAnimating ? 'animating' : ''}`}>
-            {visibleItems.map((product, i) =>
-              product ? <ProductCard key={product.id} product={product} onAddToCart={onAddToCart} />
-              : <div key={`empty-${i}`} className="product-card-empty" aria-hidden="true" />
-            )}
-          </div>
+      </div>
+
+      {banners.length > 1 && (
+        <div className="home-hero-navigation">
+          {banners.map((_, index) => (
+            <button
+              key={index}
+              className={`home-hero-dot ${index === currentIndex ? 'home-hero-dot-active' : ''}`}
+              onClick={() => onNavigate(index)}
+              aria-label={`Go to slide ${index + 1}`}
+            />
+          ))}
         </div>
-        {totalSlides > 1 && (
-          <div className="products-carousel-indicators">
-            {Array.from({ length: totalSlides }).map((_, idx) => <button key={idx} className={`products-indicator ${idx === currentIndex ? 'active' : ''}`} onClick={() => goToSlide(idx)} aria-label={`Go to ${title} slide ${idx + 1}`} />)}
-          </div>
-        )}
+      )}
+    </section>
+  );
+});
+
+// Trust Indicators Section
+const TrustIndicators = React.memo(() => {
+  const indicators = useMemo(() => [
+    {
+      icon: Award,
+      title: 'Premium Quality',
+      description: 'Curated selection of high-performance devices'
+    },
+    {
+      icon: ThumbsUp,
+      title: 'Trusted Brands',
+      description: 'Leading technology manufacturers'
+    },
+    {
+      icon: Star,
+      title: 'Expert Support',
+      description: 'Professional technical assistance'
+    },
+    {
+      icon: TrendingUp,
+      title: 'Best Value',
+      description: 'Competitive pricing with quality guarantee'
+    }
+  ], []);
+
+  return (
+    <section className="home-trust-section">
+      <div className="home-container">
+        <div className="home-trust-grid">
+          {indicators.map((indicator, index) => {
+            const IconComponent = indicator.icon;
+            return (
+              <div key={index} className="home-trust-item">
+                <div className="home-trust-icon">
+                  <IconComponent size={24} />
+                </div>
+                <div className="home-trust-content">
+                  <h3 className="home-trust-title">{indicator.title}</h3>
+                  <p className="home-trust-description">{indicator.description}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
 });
 
-// --- Banner Components ---
-const BannerNavigation = React.memo(({ banners, currentIndex, onNavigate }) => {
-  if (banners.length <= 1) return null;
+// Affiliate Announcement Component
+const AffiliateAnnouncement = React.memo(() => {
   return (
-    <div className="banner-navigation">
-      {banners.map((_, idx) => <button key={idx} className={`banner-dot ${idx === currentIndex ? 'active' : ''}`} onClick={() => onNavigate(idx)} aria-label={`Go to banner ${idx + 1}`} aria-current={idx === currentIndex ? 'true' : 'false'} />)}
-    </div>
+    <section className="home-affiliate-section">
+      <div className="home-container">
+        <div className="home-affiliate-card">
+          <div className="home-affiliate-content">
+            <div className="home-affiliate-header">
+              <div className="home-affiliate-badge">
+                <TrendingUp size={16} />
+                <span>Earn With Us</span>
+              </div>
+              <h3 className="home-affiliate-title">Join Our Affiliate Program</h3>
+            </div>
+            
+            <p className="home-affiliate-description">
+              Earn competitive commissions by referring customers to our premium tech products. 
+              Join thousands of successful affiliates today.
+            </p>
+            
+            <div className="home-affiliate-features">
+              <div className="home-affiliate-feature">
+                <DollarSign size={18} />
+                <span>5% Commission Rate</span>
+              </div>
+              <div className="home-affiliate-feature">
+                <Users size={18} />
+                <span>Large Product Catalog</span>
+              </div>
+              <div className="home-affiliate-feature">
+                <Award size={18} />
+                <span>Premium Support</span>
+              </div>
+            </div>
+            
+            <div className="home-affiliate-actions">
+              <Link to="/affiliates" className="home-affiliate-cta">
+                Start Earning Today <ArrowRight size={16} />
+              </Link>
+              <Link to="/affiliates" className="home-affiliate-link">
+                Learn More
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 });
 
-const BannerArrows = React.memo(({ banners, currentIndex, onNavigate }) => {
-  if (banners.length <= 1) return null;
-  const prev = () => onNavigate(currentIndex === 0 ? banners.length - 1 : currentIndex - 1);
-  const next = () => onNavigate(currentIndex === banners.length - 1 ? 0 : currentIndex + 1);
-  return (
-    <>
-      <button className="banner-arrow banner-arrow-prev" onClick={prev} aria-label="Previous banner">‹</button>
-      <button className="banner-arrow banner-arrow-next" onClick={next} aria-label="Next banner">›</button>
-    </>
-  );
-});
 
-// --- Home Page ---
 const Home = () => {
   const [banners, setBanners] = useState([]);
   const [featuredProducts, setFeaturedProducts] = useState([]);
@@ -317,123 +492,257 @@ const Home = () => {
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState(null);
   const [currentBannerIndex, setCurrentBannerIndex] = useState(0);
-
+  
   const bannerIntervalRef = useRef(null);
   const isMountedRef = useRef(true);
   const dataLoadedRef = useRef(false);
 
-  const showToast = useCallback((message, type = 'success') => { if (isMountedRef.current) setToast({ message, type }); }, []);
-  const closeToast = useCallback(() => { if (isMountedRef.current) setToast(null); }, []);
-
-  const startBannerRotation = useCallback(() => {
-    if (bannerIntervalRef.current) clearInterval(bannerIntervalRef.current);
-    if (banners.length > 1) bannerIntervalRef.current = setInterval(() => setCurrentBannerIndex(prev => prev >= banners.length - 1 ? 0 : prev + 1), 5000);
-  }, [banners.length]);
-
-  const stopBannerRotation = useCallback(() => { if (bannerIntervalRef.current) { clearInterval(bannerIntervalRef.current); bannerIntervalRef.current = null; } }, []);
-  const handleBannerNavigation = useCallback((index) => { setCurrentBannerIndex(index); startBannerRotation(); }, [startBannerRotation]);
-
-  const handleCategorySelect = useCallback((categoryId) => { window.location.href = `/products?category=${categoryId}`; }, []);
-
-  const preloadBannerImages = useCallback((banners) => {
-    if (!banners || banners.length <= 1) return;
-    banners.slice(0, 3).forEach(b => { if (b.displayImage) { const link = document.createElement('link'); link.rel = 'preload'; link.as = 'image'; link.href = b.displayImage; document.head.appendChild(link); new Image().src = b.displayImage; } });
+  const showToast = useCallback((message, type = 'success') => {
+    if (isMountedRef.current) {
+      setToast({ message, type });
+    }
   }, []);
 
+  const closeToast = useCallback(() => {
+    if (isMountedRef.current) {
+      setToast(null);
+    }
+  }, []);
+
+  const startBannerRotation = useCallback(() => {
+    if (bannerIntervalRef.current) {
+      clearInterval(bannerIntervalRef.current);
+    }
+
+    if (banners.length > 1) {
+      bannerIntervalRef.current = setInterval(() => {
+        setCurrentBannerIndex(prevIndex => 
+          prevIndex >= banners.length - 1 ? 0 : prevIndex + 1
+        );
+      }, 5000);
+    }
+  }, [banners.length]);
+
+  const stopBannerRotation = useCallback(() => {
+    if (bannerIntervalRef.current) {
+      clearInterval(bannerIntervalRef.current);
+      bannerIntervalRef.current = null;
+    }
+  }, []);
+
+  const handleBannerNavigation = useCallback((index) => {
+    setCurrentBannerIndex(index);
+    startBannerRotation();
+  }, [startBannerRotation]);
+
+  const handleCategorySelect = useCallback((categoryId) => {
+    window.location.href = `/products?category=${categoryId}`;
+  }, []);
+
+  // Optimized data loading with priority for LCP
   const loadHomepageData = useCallback(async () => {
     if (dataLoadedRef.current) return;
+    
     try {
       setLoading(true);
       dataLoadedRef.current = true;
+      
+      // Load critical data first (banners for LCP)
+      const bannersPromise = supabase
+        .from('banners')
+        .select('*')
+        .order('created_at', { ascending: false });
 
-      const { data: bannersData, error: bannersError } = await supabase.from('banners').select('*').order('created_at', { ascending: false });
-      if (bannersError) { console.error('Banners error:', bannersError); showToast('Failed to load banners', 'error'); setBanners([]); }
-      else {
-        const processedBanners = (bannersData || []).map(b => { const images = b.images || (b.image_url ? [b.image_url] : []); return { ...b, images, displayImage: images[0] || b.image_url || '' }; }).filter(b => b.images.length > 0);
-        setBanners(processedBanners);
-        preloadBannerImages(processedBanners);
-      }
+      // Load featured products (secondary priority)
+      const featuredPromise = supabase.from('products').select('*').eq('featured', true).limit(8);
 
-      const [featuredResult, bestSellingResult, popularResult] = await Promise.allSettled([
-        supabase.from('products').select('*').eq('featured', true).limit(8),
-        supabase.from('products').select('*').order('sales_count', { ascending: false }).limit(8),
-        supabase.from('products').select('*').order('view_count', { ascending: false }).limit(8)
+      // Execute critical requests first
+      const [bannersResult, featuredResult] = await Promise.allSettled([
+        bannersPromise,
+        featuredPromise
       ]);
 
-      const featuredData = featuredResult.status === 'fulfilled' ? (featuredResult.value.data || []) : [];
-      const bestSellingData = bestSellingResult.status === 'fulfilled' ? (bestSellingResult.value.data || []) : [];
-      const popularData = popularResult.status === 'fulfilled' ? (popularResult.value.data || []) : [];
+      // Process banners immediately (LCP critical)
+      if (bannersResult.status === 'fulfilled') {
+        const bannersData = bannersResult.value.data || [];
+        const processedBanners = bannersData.map(banner => {
+          const images = banner.images || (banner.image_url ? [banner.image_url] : []);
+          return {
+            ...banner,
+            images: images,
+            displayImage: images[0] || banner.image_url || ''
+          };
+        }).filter(banner => banner.images.length > 0);
+        setBanners(processedBanners);
+      } else {
+        console.error('Banners error:', bannersResult.reason);
+        setBanners([]);
+      }
 
-      setFeaturedProducts(featuredData.map(p => ({ ...p, stock_quantity: p.stock_quantity || 0 })));
-      setBestSelling(bestSellingData.map(p => ({ ...p, stock_quantity: p.stock_quantity || 0 })));
-      setPopular(popularData.map(p => ({ ...p, stock_quantity: p.stock_quantity || 0 })));
+      // Process featured products
+      if (featuredResult.status === 'fulfilled') {
+        const featuredData = featuredResult.value.data || [];
+        setFeaturedProducts(featuredData.map(product => ({
+          ...product,
+          stock_quantity: product.stock_quantity || 0
+        })));
+      }
 
-      [featuredResult, bestSellingResult, popularResult].forEach((r, i) => { if (r.status === 'rejected') console.error(`Error loading products section ${i}:`, r.reason); });
+      // Load non-critical data after critical content is rendered
+      setTimeout(async () => {
+        const [bestSellingResult, popularResult] = await Promise.allSettled([
+          supabase.from('products').select('*').order('sales_count', { ascending: false }).limit(8),
+          supabase.from('products').select('*').order('view_count', { ascending: false }).limit(8)
+        ]);
+
+        if (bestSellingResult.status === 'fulfilled') {
+          const bestSellingData = bestSellingResult.value.data || [];
+          setBestSelling(bestSellingData.map(product => ({
+            ...product,
+            stock_quantity: product.stock_quantity || 0
+          })));
+        }
+
+        if (popularResult.status === 'fulfilled') {
+          const popularData = popularResult.value.data || [];
+          setPopular(popularData.map(product => ({
+            ...product,
+            stock_quantity: product.stock_quantity || 0
+          })));
+        }
+      }, 100); // Small delay to prioritize critical rendering
+
     } catch (error) {
       console.error('Error loading homepage data:', error);
       showToast('Failed to load some content. Please refresh the page.', 'error');
-    } finally { if (isMountedRef.current) setLoading(false); }
-  }, [showToast, preloadBannerImages]);
+    } finally {
+      if (isMountedRef.current) {
+        setLoading(false);
+      }
+    }
+  }, [showToast]);
 
   const addToCart = useCallback((product) => {
-    if (product.stock_quantity === 0) { showToast('❌ This product is out of stock', 'error'); return; }
+    if (product.stock_quantity === 0) {
+      showToast('This product is currently out of stock', 'error');
+      return;
+    }
+
     try {
       const cart = JSON.parse(localStorage.getItem('deetech-cart')) || [];
-      const idx = cart.findIndex(item => item.id === product.id);
-      if (idx > -1) {
-        const newQty = cart[idx].quantity + 1;
-        if (newQty > product.stock_quantity) { showToast(`Only ${product.stock_quantity} items available in stock`, 'error'); return; }
-        cart[idx].quantity = newQty;
-      } else cart.push({ id: product.id, name: product.name, price: parseFloat(product.price), image_url: product.image_url, quantity: 1, stock_quantity: product.stock_quantity });
+      const existingItemIndex = cart.findIndex(item => item.id === product.id);
+      
+      if (existingItemIndex > -1) {
+        const newQuantity = cart[existingItemIndex].quantity + 1;
+        if (newQuantity > product.stock_quantity) {
+          showToast(`Only ${product.stock_quantity} items available in stock`, 'error');
+          return;
+        }
+        cart[existingItemIndex].quantity = newQuantity;
+      } else {
+        cart.push({
+          id: product.id,
+          name: product.name,
+          price: parseFloat(product.price),
+          image_url: product.image_url,
+          quantity: 1,
+          stock_quantity: product.stock_quantity
+        });
+      }
+      
       localStorage.setItem('deetech-cart', JSON.stringify(cart));
-      showToast(`🎉 ${product.name} added to cart!`, 'success');
-      requestAnimationFrame(() => { window.dispatchEvent(new CustomEvent('cartUpdated')); window.dispatchEvent(new Event('storage')); });
-    } catch (error) { console.error('Error adding to cart:', error); showToast('Error adding product to cart', 'error'); }
+      showToast(`${product.name} added to cart successfully`, 'success');
+      
+      requestAnimationFrame(() => {
+        window.dispatchEvent(new CustomEvent('cartUpdated'));
+        window.dispatchEvent(new Event('storage'));
+      });
+    } catch (error) {
+      console.error('Error adding to cart:', error);
+      showToast('Error adding product to cart', 'error');
+    }
   }, [showToast]);
 
   useEffect(() => {
     isMountedRef.current = true;
-    const loadTimer = setTimeout(loadHomepageData, 100);
-    return () => { isMountedRef.current = false; clearTimeout(loadTimer); stopBannerRotation(); };
+    
+    // Start loading immediately without artificial delays
+    loadHomepageData();
+
+    return () => {
+      isMountedRef.current = false;
+      stopBannerRotation();
+    };
   }, [loadHomepageData, stopBannerRotation]);
 
-  useEffect(() => { startBannerRotation(); return () => stopBannerRotation(); }, [startBannerRotation, stopBannerRotation]);
+  useEffect(() => {
+    startBannerRotation();
+    
+    return () => {
+      stopBannerRotation();
+    };
+  }, [startBannerRotation, stopBannerRotation]);
 
-  const handleBannerMouseEnter = useCallback(() => stopBannerRotation(), [stopBannerRotation]);
-  const handleBannerMouseLeave = useCallback(() => startBannerRotation(), [startBannerRotation]);
-
-  const currentBanner = banners[currentBannerIndex] || banners[0] || {};
-
-  if (loading) return <LoadingState />;
+  if (loading) {
+    return <LoadingState />;
+  }
 
   return (
     <div className="home-page">
-      {toast && <ToastNotification message={toast.message} type={toast.type} onClose={closeToast} />}
-      <section
-        className="banner"
-        style={{ backgroundImage: currentBanner.displayImage ? `url(${currentBanner.displayImage})` : 'linear-gradient(135deg, var(--primary-color), var(--primary-dark))' }}
-        onMouseEnter={handleBannerMouseEnter}
-        onMouseLeave={handleBannerMouseLeave}
-        aria-live="polite"
-        aria-atomic="true"
-        aria-label="Promotional banner"
-      >
-        <div className="banner-content">
-          <h1>{currentBanner.title || 'Quality Computers & Accessories'}</h1>
-          <p>{currentBanner.description || 'Get the latest technology at affordable prices'}</p>
-          <Link to="/products" className="btn btn-large">Shop Now</Link>
-        </div>
-        <BannerArrows banners={banners} currentIndex={currentBannerIndex} onNavigate={handleBannerNavigation} />
-        <BannerNavigation banners={banners} currentIndex={currentBannerIndex} onNavigate={handleBannerNavigation} />
-      </section>
+      {toast && (
+        <ToastNotification 
+          message={toast.message} 
+          type={toast.type} 
+          onClose={closeToast} 
+        />
+      )}
+      
+      {/* Premium Hero Banner - LCP Critical */}
+      <HeroBanner 
+        banners={banners}
+        currentIndex={currentBannerIndex}
+        onNavigate={handleBannerNavigation}
+      />
 
-      <CategoryCarousel onCategorySelect={handleCategorySelect} />
+      {/* Trust Indicators */}
+      <TrustIndicators />
 
-      <div className="container">
-        <ProductsCarousel title="Featured Products" products={featuredProducts} viewAllLink="/products?sort=featured" onAddToCart={addToCart} />
-        <ProductsCarousel title="Best Selling" products={bestSelling} viewAllLink="/products?sort=best-selling" onAddToCart={addToCart} />
-        <ProductsCarousel title="Most Popular" products={popular} viewAllLink="/products?sort=popular" onAddToCart={addToCart} />
-      </div>
+      {/* Category Grid */}
+      <CategoryGrid onCategorySelect={handleCategorySelect} />
+
+      {/* Product Sections - Only show if products exist */}
+      {featuredProducts.length > 0 && (
+        <ProductsGridSection 
+          title="Featured Products"
+          subtitle="Curated selection of premium devices"
+          products={featuredProducts}
+          viewAllLink="/products?sort=featured"
+          onAddToCart={addToCart}
+        />
+      )}
+
+      {bestSelling.length > 0 && (
+        <ProductsGridSection 
+          title="Best Sellers"
+          subtitle="Most popular among our customers"
+          products={bestSelling}
+          viewAllLink="/products?sort=best-selling"
+          onAddToCart={addToCart}
+        />
+      )}
+
+      {popular.length > 0 && (
+        <ProductsGridSection 
+          title="Trending Now"
+          subtitle="Currently trending products"
+          products={popular}
+          viewAllLink="/products?sort=popular"
+          onAddToCart={addToCart}
+        />
+      )}
+
+      {/* Affiliate Announcement */}
+      <AffiliateAnnouncement />
     </div>
   );
 };

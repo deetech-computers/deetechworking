@@ -1,0 +1,436 @@
+/* Checkout Affiliate Input Styles */
+.affiliate-checkout-section {
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin: 1.5rem 0;
+  transition: all 0.3s ease;
+}
+
+.affiliate-checkout-section:hover {
+  border-color: var(--primary-light);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.section-header h4 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--gray-800);
+  margin: 0;
+}
+
+.info-btn {
+  background: transparent;
+  border: 1px solid var(--gray-300);
+  border-radius: 6px;
+  padding: 0.4rem;
+  color: var(--gray-600);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.info-btn:hover {
+  background: var(--primary-light);
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.affiliate-info-card {
+  background: var(--white);
+  border: 1px solid var(--primary-light);
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  animation: slideDown 0.3s ease;
+}
+
+.affiliate-info-card p {
+  margin: 0;
+  line-height: 1.5;
+  color: var(--gray-700);
+}
+
+.affiliate-input-group {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.input-with-validation {
+  position: relative;
+  flex: 1;
+  min-width: 0; /* ADDED: Allows flex item to shrink properly */
+}
+
+.affiliate-input {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  border: 2px solid var(--gray-300);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+  background: var(--white);
+  box-sizing: border-box; /* ADDED: Ensure padding is included in width */
+}
+
+.affiliate-input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.affiliate-input.valid {
+  border-color: var(--success);
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+}
+
+.affiliate-input.invalid {
+  border-color: var(--error);
+  background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+}
+
+.affiliate-input:disabled {
+  background: var(--gray-100);
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.validation-spinner {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--gray-300);
+  border-top: 2px solid var(--primary-color);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.validation-spinner.small {
+  width: 16px;
+  height: 16px;
+  right: auto;
+  position: relative;
+  top: auto;
+  transform: none;
+  margin-right: 0.5rem;
+}
+
+.validation-icon {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+
+.validation-icon.valid {
+  color: var(--success);
+  background: rgba(34, 197, 94, 0.1);
+}
+
+.validation-icon.invalid {
+  color: var(--error);
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.clear-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.75rem 1rem;
+  background: var(--gray-200);
+  border: 1px solid var(--gray-300);
+  border-radius: 8px;
+  color: var(--gray-700);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  flex-shrink: 0; /* ADDED: Prevent button from shrinking */
+}
+
+.clear-btn:hover {
+  background: var(--gray-300);
+  border-color: var(--gray-400);
+  color: var(--gray-800);
+}
+
+.affiliate-success-message {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  border: 1px solid var(--success-light);
+  border-radius: 8px;
+  margin-top: 1rem;
+  animation: slideDown 0.3s ease;
+}
+
+.affiliate-success-message svg {
+  color: var(--success);
+  flex-shrink: 0;
+}
+
+.affiliate-success-message div {
+  color: var(--gray-700);
+  line-height: 1.4;
+}
+
+.affiliate-error-message {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+  border: 1px solid var(--error-light);
+  border-radius: 8px;
+  margin-top: 1rem;
+  animation: slideDown 0.3s ease;
+}
+
+.affiliate-error-message svg {
+  color: var(--error);
+  flex-shrink: 0;
+}
+
+.affiliate-error-message div {
+  color: var(--gray-700);
+  line-height: 1.4;
+}
+
+.affiliate-info-message {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--gray-100);
+  border: 1px solid var(--gray-300);
+  border-radius: 8px;
+  margin-top: 1rem;
+  animation: slideDown 0.3s ease;
+}
+
+.affiliate-info-message span {
+  color: var(--gray-600);
+  font-size: 0.9rem;
+}
+
+/* Animations */
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes spin {
+  0% { transform: translateY(-50%) rotate(0deg); }
+  100% { transform: translateY(-50%) rotate(360deg); }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .affiliate-checkout-section {
+    padding: 1.25rem;
+    margin: 1rem 0;
+  }
+
+  .affiliate-input-group {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .input-with-validation {
+    width: 100%; /* ADDED: Ensure full width on mobile */
+    min-width: 100%; /* ADDED: Override any min-width constraints */
+  }
+
+  .affiliate-input {
+    width: 100%; /* ADDED: Explicit full width */
+    min-width: 100%; /* ADDED: Prevent any shrinking */
+    box-sizing: border-box; /* ADDED: Include padding in width calculation */
+  }
+
+  .clear-btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 48px; /* ADDED: Better touch target */
+  }
+
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .section-header h4 {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .affiliate-checkout-section {
+    padding: 1rem;
+    border-radius: 8px;
+  }
+
+  .affiliate-input {
+    padding: 0.75rem;
+    font-size: 0.9rem;
+    width: 100%; /* ADDED: Ensure full width on small screens */
+    min-width: 100%; /* ADDED: Prevent any constraints */
+  }
+
+  .affiliate-success-message,
+  .affiliate-error-message,
+  .affiliate-info-message {
+    padding: 0.875rem;
+    font-size: 0.9rem;
+  }
+
+  /* ADDED: Extra small screen optimizations */
+  .affiliate-input-group {
+    gap: 0.5rem;
+  }
+
+  .clear-btn {
+    padding: 0.875rem 1rem; /* ADDED: Slightly larger for mobile */
+    font-size: 0.95rem;
+  }
+}
+
+/* ADDED: Mobile-specific input width fixes */
+@media (max-width: 768px) {
+  .affiliate-input {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 100% !important;
+  }
+}
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+  .affiliate-checkout-section {
+    background: var(--gray-800);
+    border-color: var(--gray-700);
+  }
+
+  .affiliate-input {
+    background: var(--gray-900);
+    border-color: var(--gray-600);
+    color: var(--text-primary);
+    width: 100%; /* ADDED: Ensure full width in dark mode */
+  }
+
+  .affiliate-input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+  }
+
+  .affiliate-input.valid {
+    background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+    border-color: var(--success);
+  }
+
+  .affiliate-input.invalid {
+    background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%);
+    border-color: var(--error);
+  }
+
+  .affiliate-info-card {
+    background: var(--gray-700);
+    border-color: var(--primary-color);
+  }
+
+  .affiliate-success-message {
+    background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+    border-color: var(--success);
+  }
+
+  .affiliate-error-message {
+    background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%);
+    border-color: var(--error);
+  }
+
+  .affiliate-info-message {
+    background: var(--gray-700);
+    border-color: var(--gray-600);
+  }
+
+  .clear-btn {
+    background: var(--gray-700);
+    border-color: var(--gray-600);
+    color: var(--text-primary);
+  }
+
+  .clear-btn:hover {
+    background: var(--gray-600);
+    border-color: var(--gray-500);
+  }
+}
+
+/* Enhanced focus states for accessibility */
+.affiliate-input:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+.info-btn:focus-visible,
+.clear-btn:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+/* Loading state enhancements */
+.affiliate-input:disabled + .validation-spinner {
+  opacity: 1;
+}
+
+/* Success state animations */
+.affiliate-input.valid {
+  animation: pulseSuccess 2s ease-in-out;
+}
+
+@keyframes pulseSuccess {
+  0%, 100% { border-color: var(--success); }
+  50% { border-color: var(--success-light); }
+}
+
+/* Error state animations */
+.affiliate-input.invalid {
+  animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}

@@ -1,5 +1,9 @@
 import React from 'react';
 import { CreditCard, Smartphone, CheckCircle, Truck, MessageCircle, Shield } from 'lucide-react';
+import '../App.css';
+import '../styles/paymentpolicy.css';
+
+
 
 const PaymentPolicy = () => {
   return (

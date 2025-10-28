@@ -1,13 +1,106 @@
-import React, { Suspense, lazy, useEffect, useRef } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import React, { Suspense, lazy, useEffect, useRef, useState, useCallback } from 'react';
+import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
+import { DarkModeProvider } from './contexts/DarkModeContext'; // ADDED: Import DarkModeProvider
 import Navbar from './components/Layout/Navbar';
+import MobileBottomNav from './components/Layout/MobileBottomNav';
 import Footer from './components/Layout/Footer';
+import SplashScreen from './components/SplashScreen';
+
 import ProtectedRoute from './components/Auth/ProtectedRoute';
 import LoadingSpinner from './components/LoadingSpinner';
 
 import './App.css';
-import './dark-mode.css';
+import '../src/styles/footer.css';
+import '../src/styles/navbar.css';
+import '../src/styles/mobile-bottom-nav.css';
+
+// PERFECT Edge Swipe Navigation Component
+const EdgeSwipeNavigation = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [isSwiping, setIsSwiping] = useState(false);
+  const [swipeStartX, setSwipeStartX] = useState(0);
+  const swipeAreaRef = useRef(null);
+  const swipeActiveRef = useRef(false);
+
+  // Only disable swipe on thank-you page
+  const shouldEnableSwipe = !location.pathname.startsWith('/thank-you');
+
+  // Ultra-precise touch start handler - ONLY from extreme edge
+  const handleTouchStart = useCallback((e) => {
+    if (!shouldEnableSwipe) return;
+    
+    const touchX = e.touches[0].clientX;
+    
+    // EXTREME EDGE DETECTION - Only trigger from first 15px of screen
+    // This ensures no conflict with scroll or other interactions
+    if (touchX <= 15) {
+      swipeActiveRef.current = true;
+      setIsSwiping(true);
+      setSwipeStartX(touchX);
+      
+      // Prevent default immediately to avoid any scroll conflicts
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, [shouldEnableSwipe]);
+
+  // Precise touch move handler
+  const handleTouchMove = useCallback((e) => {
+    if (!swipeActiveRef.current || !shouldEnableSwipe) return;
+    
+    const touchX = e.touches[0].clientX;
+    const swipeDistance = touchX - swipeStartX;
+    
+    // Only process rightward swipes that started from edge
+    if (swipeDistance > 0) {
+      // Prevent default to avoid scrolling conflicts
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, [shouldEnableSwipe, swipeStartX]);
+
+  // Perfect touch end handler
+  const handleTouchEnd = useCallback((e) => {
+    if (!swipeActiveRef.current || !shouldEnableSwipe) return;
+    
+    const touchX = e.changedTouches[0].clientX;
+    const swipeDistance = touchX - swipeStartX;
+    
+    // PRECISE THRESHOLD: Only trigger if swipe is significant and from edge
+    if (swipeDistance >= 80 && swipeStartX <= 15) {
+      navigate(-1); // Go back in history
+    }
+    
+    // Reset swipe state
+    swipeActiveRef.current = false;
+    setIsSwiping(false);
+    setSwipeStartX(0);
+  }, [shouldEnableSwipe, swipeStartX, navigate]);
+
+  // Add touch event listeners with proper options
+  useEffect(() => {
+    if (!shouldEnableSwipe) return;
+
+    // Use passive: false to allow preventDefault
+    const options = { passive: false };
+    
+    document.addEventListener('touchstart', handleTouchStart, options);
+    document.addEventListener('touchmove', handleTouchMove, options);
+    document.addEventListener('touchend', handleTouchEnd, options);
+    document.addEventListener('touchcancel', handleTouchEnd, options);
+
+    return () => {
+      document.removeEventListener('touchstart', handleTouchStart);
+      document.removeEventListener('touchmove', handleTouchMove);
+      document.removeEventListener('touchend', handleTouchEnd);
+      document.removeEventListener('touchcancel', handleTouchEnd);
+    };
+  }, [handleTouchStart, handleTouchMove, handleTouchEnd, shouldEnableSwipe]);
+
+  return null;
+};
 
 // Ultra-reliable ScrollToTop component
 const ScrollToTop = () => {
@@ -96,6 +189,118 @@ const ScrollManager = () => {
   return null;
 };
 
+// Component to conditionally render MobileBottomNav
+const MobileNavWrapper = () => {
+  const location = useLocation();
+  
+  // Pages where bottom nav should NOT be displayed
+  const hideBottomNavPaths = [
+    '/product/', // Product detail pages
+    '/checkout', // Checkout page
+    '/admin',    // Admin pages
+    '/thank-you' // Thank you page
+  ];
+
+  // Check if current path should hide bottom nav
+  const shouldHideBottomNav = hideBottomNavPaths.some(path => 
+    location.pathname.startsWith(path)
+  );
+
+  // Don't render bottom nav on these pages
+  if (shouldHideBottomNav) {
+    return null;
+  }
+
+  return <MobileBottomNav />;
+};
+
+// Component to conditionally render Footer - CLS OPTIMIZED
+const FooterWrapper = () => {
+  const location = useLocation();
+  
+  // Pages where footer should NOT be displayed
+  const hideFooterPaths = [
+    '/cart',
+    '/checkout',
+    '/products',
+    '/product/',
+    '/account',
+    '/admin',
+    '/thank-you'
+  ];
+
+  // Policy pages where footer SHOULD be displayed
+  const policyPages = [
+    '/warranty',
+    '/payment-policy',
+    '/about',
+    '/delivery-policy',
+    '/return-refund-policy',
+    '/privacy-policy',
+    '/terms-of-use',
+    '/affiliates',
+    '/support',
+    '/faq' // ADDED: FAQ page should show footer
+  ];
+
+  // Check if current path should hide footer
+  const shouldHideFooter = hideFooterPaths.some(path => 
+    location.pathname.startsWith(path)
+  );
+
+  // Check if current path is a policy page
+  const isPolicyPage = policyPages.some(path => 
+    location.pathname === path
+  );
+
+  // Show footer on homepage OR policy pages
+  const showFooter = location.pathname === '/' || isPolicyPage;
+
+  // Instead of returning null, return a hidden footer with same dimensions to prevent CLS
+  if (shouldHideFooter) {
+    return (
+      <footer 
+        className="footer" 
+        style={{ 
+          visibility: 'hidden', 
+          height: '0', 
+          padding: '0',
+          margin: '0',
+          border: 'none',
+          overflow: 'hidden',
+          minHeight: '0'
+        }} 
+        aria-hidden="true"
+      >
+        <div className="container" style={{ display: 'none' }}>
+          {/* Empty but preserves layout */}
+        </div>
+      </footer>
+    );
+  }
+
+  // Return actual footer when needed, hidden placeholder when not
+  return showFooter ? <Footer /> : (
+    <footer 
+      className="footer" 
+      style={{ 
+        visibility: 'hidden', 
+        height: '0', 
+        padding: '0',
+        margin: '0',
+        border: 'none',
+        overflow: 'hidden',
+        minHeight: '0'
+      }} 
+      aria-hidden="true"
+    >
+      <div className="container" style={{ display: 'none' }}>
+        {/* Empty but preserves layout */}
+      </div>
+    </footer>
+  );
+};
+
 // Lazy load all pages for better performance
 const Home = lazy(() => import('./pages/Home'));
 const Products = lazy(() => import('./pages/Products'));
@@ -115,6 +320,9 @@ const DeliveryPolicy = lazy(() => import('./pages/DeliveryPolicy'));
 const ReturnRefundPolicy = lazy(() => import('./pages/ReturnRefundPolicy'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const TermsOfUse = lazy(() => import('./pages/TermsOfUse'));
+const Support = lazy(() => import('./pages/Support'));
+const Wishlist = lazy(() => import('./pages/Wishlist'));
+const FAQ = lazy(() => import('./pages/FAQ')); // ADDED: FAQ page
 
 // Enhanced preload function for critical routes
 const preloadRoute = (routeImport) => {
@@ -129,6 +337,9 @@ const setupRoutePreloading = () => {
     const preloadProducts = () => preloadRoute(() => import('./pages/Products'));
     const preloadAccount = () => preloadRoute(() => import('./pages/Account'));
     const preloadCart = () => preloadRoute(() => import('./pages/Cart'));
+    const preloadSupport = () => preloadRoute(() => import('./pages/Support'));
+    const preloadWishlist = () => preloadRoute(() => import('./pages/Wishlist'));
+    const preloadFAQ = () => preloadRoute(() => import('./pages/FAQ')); // ADDED: FAQ preload
     
     // Preload on hover for better UX
     const setupLinkPreload = (selector, preloadFn) => {
@@ -142,6 +353,9 @@ const setupRoutePreloading = () => {
     setupLinkPreload('a[href="/products"]', preloadProducts);
     setupLinkPreload('a[href="/account"]', preloadAccount);
     setupLinkPreload('a[href="/cart"]', preloadCart);
+    setupLinkPreload('a[href="/support"]', preloadSupport);
+    setupLinkPreload('a[href="/wishlist"]', preloadWishlist);
+    setupLinkPreload('a[href="/faq"]', preloadFAQ); // ADDED: FAQ link preload
   }
 };
 
@@ -178,94 +392,108 @@ function App() {
     // Preload critical routes
     preloadRoute(() => import('./pages/Home'));
     preloadRoute(() => import('./pages/Products'));
+    preloadRoute(() => import('./pages/Support'));
+    preloadRoute(() => import('./pages/Wishlist'));
+    preloadRoute(() => import('./pages/FAQ')); // ADDED: Preload FAQ page
     
     return () => clearTimeout(timer);
   }, []);
 
   return (
     <AuthProvider>
-      <Router>
-        <div className="App">
-          <ScrollToTop />
-          <ScrollManager />
-          <Navbar />
-          <main className="main-content">
-            <Suspense 
-              fallback={
-                <div className="global-loading">
-                  <LoadingSpinner />
-                  <p>Loading amazing content...</p>
-                </div>
-              }
-            >
-              <Routes>
-                {/* Public Routes */}
-                <Route path="/" element={<Home />} />
-                <Route path="/products" element={<Products />} />
-                <Route path="/product/:id" element={<ProductDetail />} />
-                <Route path="/cart" element={<Cart />} />
-                <Route path="/checkout" element={<Checkout />} />
-                <Route path="/thank-you" element={<ThankYou />} />
-                <Route path="/login" element={<Login />} />
-                
-                {/* Policy & Info Pages */}
-                <Route path="/warranty" element={<Warranty />} />
-                <Route path="/payment-policy" element={<PaymentPolicy />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/delivery-policy" element={<DeliveryPolicy />} />
-                <Route path="/return-refund-policy" element={<ReturnRefundPolicy />} />
-                <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-                <Route path="/terms-of-use" element={<TermsOfUse />} />
-                
-                {/* Affiliate Routes */}
-                <Route path="/affiliates" element={<Affiliates />} />
-                
-                {/* Protected Routes */}
-                <Route 
-                  path="/account" 
-                  element={
-                    <ProtectedRoute>
-                      <Account />
-                    </ProtectedRoute>
-                  } 
-                />
-                
-                <Route 
-                  path="/affiliate-dashboard" 
-                  element={
-                    <ProtectedRoute>
-                      <AffiliateDashboard />
-                    </ProtectedRoute>
-                  } 
-                />
-                
-                {/* Admin Routes */}
-                <Route 
-                  path="/admin/*" 
-                  element={
-                    <ProtectedRoute requireAdmin={true}>
-                      <Admin />
-                    </ProtectedRoute>
-                  } 
-                />
-                
-                {/* 404 Fallback */}
-                <Route 
-                  path="*" 
-                  element={
-                    <div className="not-found">
-                      <h1>404 - Page Not Found</h1>
-                      <p>The page you're looking for doesn't exist.</p>
-                      <a href="/" className="btn">Go Home</a>
+      {/* ADDED: Wrap with DarkModeProvider */}
+      <DarkModeProvider>
+        <Router>
+          {/* Wrap entire app with SplashScreen component */}
+          <SplashScreen>
+            <div className="App">
+              <ScrollToTop />
+              <ScrollManager />
+              <EdgeSwipeNavigation /> {/* PERFECT edge swipe navigation */}
+              <Navbar />
+              <main className="main-content">
+                <Suspense 
+                  fallback={
+                    <div className="global-loading">
+                      <LoadingSpinner />
+                      <p>Loading amazing content...</p>
                     </div>
-                  } 
-                />
-              </Routes>
-            </Suspense>
-          </main>
-          <Footer />
-        </div>
-      </Router>
+                  }
+                >
+                  <Routes>
+                    {/* Public Routes */}
+                    <Route path="/" element={<Home />} />
+                    <Route path="/products" element={<Products />} />
+                    <Route path="/product/:id" element={<ProductDetail />} />
+                    <Route path="/cart" element={<Cart />} />
+                    <Route path="/checkout" element={<Checkout />} />
+                    <Route path="/thank-you" element={<ThankYou />} />
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/wishlist" element={<Wishlist />} />
+                    <Route path="/faq" element={<FAQ />} /> {/* ADDED: FAQ route */}
+                    
+                    {/* Policy & Info Pages */}
+                    <Route path="/warranty" element={<Warranty />} />
+                    <Route path="/payment-policy" element={<PaymentPolicy />} />
+                    <Route path="/about" element={<About />} />
+                    <Route path="/delivery-policy" element={<DeliveryPolicy />} />
+                    <Route path="/return-refund-policy" element={<ReturnRefundPolicy />} />
+                    <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                    <Route path="/terms-of-use" element={<TermsOfUse />} />
+                    <Route path="/support" element={<Support />} />
+                    
+                    {/* Affiliate Routes */}
+                    <Route path="/affiliates" element={<Affiliates />} />
+                    
+                    {/* Protected Routes */}
+                    <Route 
+                      path="/account" 
+                      element={
+                        <ProtectedRoute>
+                          <Account />
+                        </ProtectedRoute>
+                      } 
+                    />
+                    
+                    <Route 
+                      path="/affiliate-dashboard" 
+                      element={
+                        <ProtectedRoute>
+                          <AffiliateDashboard />
+                        </ProtectedRoute>
+                      } 
+                    />
+                    
+                    {/* Admin Routes */}
+                    <Route 
+                      path="/admin/*" 
+                      element={
+                        <ProtectedRoute requireAdmin={true}>
+                          <Admin />
+                        </ProtectedRoute>
+                      } 
+                    />
+                    
+                    {/* 404 Fallback */}
+                    <Route 
+                      path="*" 
+                      element={
+                        <div className="not-found">
+                          <h1>404 - Page Not Found</h1>
+                          <p>The page you're looking for doesn't exist.</p>
+                          <a href="/" className="btn">Go Home</a>
+                        </div>
+                      } 
+                    />
+                  </Routes>
+                </Suspense>
+              </main>
+              <FooterWrapper /> {/* Updated to show on homepage and all policy pages including FAQ */}
+              <MobileNavWrapper />
+            </div>
+          </SplashScreen>
+        </Router>
+      </DarkModeProvider>
     </AuthProvider>
   );
 }
@@ -347,6 +575,4 @@ export default function AppWithErrorBoundary() {
       <App />
     </AppErrorBoundary>
   );
-}/ /   L a t e s t   d e p l o y m e n t  
- / /   L a t e s t   d e p l o y m e n t  
- 
+}

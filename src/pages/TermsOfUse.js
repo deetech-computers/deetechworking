@@ -1,7 +1,24 @@
-import React from 'react';
-import { FileText, Shield, User, CreditCard, Package, Clock, AlertTriangle, Mail, Phone } from 'lucide-react';
+import React, { useState } from 'react';
+import { FileText, Shield, User, CreditCard, Package, Clock, AlertTriangle, Mail, Phone, MessageCircle, ArrowUp, Globe } from 'lucide-react';
+import '../App.css';
+import '../styles/termsofuse.css';
 
 const TermsOfUse = () => {
+  const [showScrollTop, setShowScrollTop] = useState(false);
+
+  // Show scroll-to-top button when scrolled down
+  React.useEffect(() => {
+    const handleScroll = () => {
+      setShowScrollTop(window.scrollY > 400);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <div className="container">
       {/* Hero Section */}
@@ -13,6 +30,12 @@ const TermsOfUse = () => {
             Please read these terms carefully before using our website, services, or products.
           </p>
         </div>
+      </div>
+
+      {/* Last Updated */}
+      <div className="last-updated">
+        <Clock size={16} />
+        <span>Last updated: {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
       </div>
 
       {/* Quick Overview */}
@@ -35,9 +58,9 @@ const TermsOfUse = () => {
       </section>
 
       {/* Acceptance & User Responsibilities */}
-      <section className="warranty-details">
+      <section className="warranty-details" aria-labelledby="terms-overview">
         <div className="warranty-section">
-          <h2>📝 Terms Overview</h2>
+          <h2 id="terms-overview">📝 Terms Overview</h2>
           
           <div className="warranty-card covered">
             <div className="warranty-header">
@@ -47,11 +70,15 @@ const TermsOfUse = () => {
             <div className="warranty-content">
               <div className="covered-item">
                 <Shield size={20} className="icon-covered" />
-                <span>By using our website, services, or products, you agree to these Terms of Use</span>
+                <span>By accessing or using our website, services, or products, you agree to be bound by these Terms of Use</span>
               </div>
               <div className="covered-item">
                 <Shield size={20} className="icon-covered" />
-                <span>If you do not agree, please discontinue use immediately</span>
+                <span>If you disagree with any part of these terms, please discontinue use immediately</span>
+              </div>
+              <div className="covered-item">
+                <Shield size={20} className="icon-covered" />
+                <span>Continued use after changes constitutes acceptance of modified terms</span>
               </div>
             </div>
           </div>
@@ -64,22 +91,26 @@ const TermsOfUse = () => {
             <div className="warranty-content">
               <div className="covered-item">
                 <Shield size={20} className="icon-covered" />
-                <span>Maintain confidentiality of your account details</span>
+                <span>Maintain confidentiality and security of your account credentials</span>
               </div>
               <div className="covered-item">
                 <Shield size={20} className="icon-covered" />
-                <span>Use the platform only for lawful purposes</span>
+                <span>Use the platform only for lawful purposes and in compliance with applicable laws</span>
               </div>
               <div className="covered-item">
                 <Shield size={20} className="icon-covered" />
-                <span>Provide accurate, complete, and updated information</span>
+                <span>Provide accurate, complete, and current information in all interactions</span>
               </div>
               <div className="covered-item">
                 <Shield size={20} className="icon-covered" />
-                <span>Refrain from posting misleading, harmful, or inappropriate content</span>
+                <span>Refrain from posting misleading, harmful, inappropriate, or infringing content</span>
+              </div>
+              <div className="covered-item">
+                <Shield size={20} className="icon-covered" />
+                <span>Not engage in any activity that could disrupt or interfere with our services</span>
               </div>
               <div className="note">
-                <strong>Note:</strong> We reserve the right to review, edit, or remove content that violates our policies.
+                <strong>Note:</strong> We reserve the right to review, edit, or remove content that violates our policies and to suspend or terminate accounts for violations.
               </div>
             </div>
           </div>
@@ -87,9 +118,9 @@ const TermsOfUse = () => {
       </section>
 
       {/* Transactions & Payments */}
-      <section className="warranty-details">
+      <section className="warranty-details" aria-labelledby="transactions-payments">
         <div className="warranty-section">
-          <h2>💳 Transactions & Payments</h2>
+          <h2 id="transactions-payments">💳 Transactions & Payments</h2>
 
           <div className="warranty-card covered">
             <div className="warranty-header">
@@ -99,27 +130,27 @@ const TermsOfUse = () => {
             <div className="warranty-content">
               <div className="covered-item">
                 <Shield size={20} className="icon-covered" />
-                <span><strong>Official Channels Only:</strong> Use only our official agents or merchant accounts</span>
+                <span><strong>Official Channels Only:</strong> Use only our verified agents or authorized merchant accounts</span>
               </div>
               <div className="covered-item">
                 <Shield size={20} className="icon-covered" />
-                <span><strong>Currency:</strong> Payments in specified website/invoice currency</span>
+                <span><strong>Currency:</strong> All payments must be made in the specified website or invoice currency</span>
               </div>
               <div className="covered-item">
                 <Shield size={20} className="icon-covered" />
-                <span><strong>No Responsibility:</strong> We're not liable for payments to unauthorized accounts</span>
+                <span><strong>No Responsibility:</strong> We are not liable for payments made to unauthorized third parties</span>
               </div>
               <div className="covered-item">
                 <Shield size={20} className="icon-covered" />
-                <span><strong>Fees:</strong> Payment processing fees are your responsibility</span>
+                <span><strong>Fees:</strong> Customers are responsible for any payment processing fees or bank charges</span>
               </div>
               <div className="covered-item">
                 <Shield size={20} className="icon-covered" />
-                <span><strong>Receipts:</strong> Official receipt issued after payment confirmation</span>
+                <span><strong>Receipts:</strong> Official receipts are issued only after payment confirmation and verification</span>
               </div>
               <div className="covered-item">
                 <AlertTriangle size={20} className="icon-not-covered" />
-                <span><strong>Fraud:</strong> Fraudulent transactions result in account suspension and legal action</span>
+                <span><strong>Fraud Prevention:</strong> Fraudulent transactions will result in immediate account suspension and may lead to legal action</span>
               </div>
             </div>
           </div>
@@ -132,15 +163,19 @@ const TermsOfUse = () => {
             <div className="warranty-content">
               <div className="covered-item">
                 <Shield size={20} className="icon-covered" />
-                <span>Prices, specifications, and availability subject to change without notice</span>
+                <span>All prices, product specifications, and availability are subject to change without prior notice</span>
               </div>
               <div className="covered-item">
                 <Shield size={20} className="icon-covered" />
-                <span>Right to correct errors in pricing or descriptions at any time</span>
+                <span>We reserve the right to correct any errors in pricing or product descriptions at any time</span>
               </div>
               <div className="covered-item">
                 <Shield size={20} className="icon-covered" />
-                <span>Orders may be canceled or adjusted for incorrect pricing or stock</span>
+                <span>Orders may be canceled or quantity adjusted in cases of incorrect pricing or insufficient stock</span>
+              </div>
+              <div className="covered-item">
+                <Shield size={20} className="icon-covered" />
+                <span>Promotional offers and discounts are subject to specific terms and expiration dates</span>
               </div>
             </div>
           </div>
@@ -148,9 +183,9 @@ const TermsOfUse = () => {
       </section>
 
       {/* Shipping & Legal */}
-      <section className="warranty-details">
+      <section className="warranty-details" aria-labelledby="shipping-legal">
         <div className="warranty-section">
-          <h2>🚚 Shipping & Legal</h2>
+          <h2 id="shipping-legal">🚚 Shipping & Legal</h2>
 
           <div className="warranty-card covered">
             <div className="warranty-header">
@@ -160,19 +195,23 @@ const TermsOfUse = () => {
             <div className="warranty-content">
               <div className="covered-item">
                 <Shield size={20} className="icon-covered" />
-                <span>Delivery timelines are estimates and may vary</span>
+                <span>Delivery timelines provided are estimates only and may vary based on location and circumstances</span>
               </div>
               <div className="covered-item">
                 <Shield size={20} className="icon-covered" />
-                <span>Not liable for delays by couriers or unforeseen circumstances</span>
+                <span>We are not liable for delays caused by courier services, weather conditions, or unforeseen circumstances</span>
               </div>
               <div className="covered-item">
                 <Shield size={20} className="icon-covered" />
-                <span>Inspect packages upon delivery</span>
+                <span>Customers must inspect packages for visible damage upon delivery and before signing</span>
               </div>
               <div className="covered-item">
                 <Clock size={20} className="icon-covered" />
-                <span>Report discrepancies within 48 hours</span>
+                <span>Report any delivery discrepancies, damages, or missing items within 48 hours of receipt</span>
+              </div>
+              <div className="covered-item">
+                <Shield size={20} className="icon-covered" />
+                <span>Shipping costs may vary based on destination, package weight, and delivery speed</span>
               </div>
             </div>
           </div>
@@ -185,11 +224,15 @@ const TermsOfUse = () => {
             <div className="warranty-content">
               <div className="covered-item">
                 <Shield size={20} className="icon-covered" />
-                <span>Users under 18 need parent/guardian consent</span>
+                <span>Users under 18 years of age require parental or guardian consent to use our services</span>
               </div>
               <div className="covered-item">
                 <Shield size={20} className="icon-covered" />
-                <span>We don't knowingly collect data from minors without consent</span>
+                <span>We do not knowingly collect personal data from minors without verified parental consent</span>
+              </div>
+              <div className="covered-item">
+                <Shield size={20} className="icon-covered" />
+                <span>Parents or guardians are responsible for monitoring their children's use of our services</span>
               </div>
             </div>
           </div>
@@ -197,9 +240,9 @@ const TermsOfUse = () => {
       </section>
 
       {/* Intellectual Property & Liability */}
-      <section className="warranty-details">
+      <section className="warranty-details" aria-labelledby="legal-ip">
         <div className="warranty-section">
-          <h2>⚖️ Legal & Intellectual Property</h2>
+          <h2 id="legal-ip">⚖️ Legal & Intellectual Property</h2>
 
           <div className="warranty-card covered">
             <div className="warranty-header">
@@ -209,11 +252,19 @@ const TermsOfUse = () => {
             <div className="warranty-content">
               <div className="covered-item">
                 <Shield size={20} className="icon-covered" />
-                <span>All website content is exclusive property of DEETECH COMPUTERS</span>
+                <span>All website content, including text, graphics, logos, and software, is the exclusive property of DEETECH COMPUTERS</span>
               </div>
               <div className="covered-item">
                 <Shield size={20} className="icon-covered" />
-                <span>No copying, reproduction, modification, or distribution without permission</span>
+                <span>No content may be copied, reproduced, modified, distributed, or used without express written permission</span>
+              </div>
+              <div className="covered-item">
+                <Shield size={20} className="icon-covered" />
+                <span>Third-party trademarks and logos remain the property of their respective owners</span>
+              </div>
+              <div className="covered-item">
+                <Shield size={20} className="icon-covered" />
+                <span>Unauthorized use may result in legal action for copyright or trademark infringement</span>
               </div>
             </div>
           </div>
@@ -226,15 +277,129 @@ const TermsOfUse = () => {
             <div className="warranty-content">
               <div className="not-covered-item">
                 <AlertTriangle size={20} className="icon-not-covered" />
-                <span>Not liable for indirect, incidental, or consequential damages</span>
+                <span>DEETECH COMPUTERS shall not be liable for any indirect, incidental, or consequential damages</span>
               </div>
               <div className="not-covered-item">
                 <AlertTriangle size={20} className="icon-not-covered" />
-                <span>Not liable for loss of data, profits, or business opportunities</span>
+                <span>Not liable for loss of data, profits, revenue, or business opportunities arising from service use</span>
               </div>
               <div className="not-covered-item">
                 <AlertTriangle size={20} className="icon-not-covered" />
-                <span>Not liable for service interruptions or unauthorized access</span>
+                <span>Not liable for service interruptions, unauthorized access, or data breaches beyond our reasonable control</span>
+              </div>
+              <div className="not-covered-item">
+                <AlertTriangle size={20} className="icon-not-covered" />
+                <span>Total liability shall not exceed the amount paid by you for the specific product or service in question</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Service & Modifications */}
+      <section className="warranty-details" aria-labelledby="service-modifications">
+        <div className="warranty-section">
+          <h2 id="service-modifications">🔧 Service & Modifications</h2>
+
+          <div className="warranty-card covered">
+            <div className="warranty-header">
+              <AlertTriangle size={24} className="icon-covered" />
+              <h3>9. Service Modifications & Termination</h3>
+            </div>
+            <div className="warranty-content">
+              <div className="covered-item">
+                <Shield size={20} className="icon-covered" />
+                <span>We reserve the right to modify, suspend, or discontinue any service at any time without prior notice</span>
+              </div>
+              <div className="covered-item">
+                <Shield size={20} className="icon-covered" />
+                <span>Not liable for any modification, suspension, or discontinuation of services</span>
+              </div>
+              <div className="covered-item">
+                <Shield size={20} className="icon-covered" />
+                <span>Users may terminate their account at any time by contacting customer support</span>
+              </div>
+              <div className="covered-item">
+                <Shield size={20} className="icon-covered" />
+                <span>We may terminate or suspend access immediately for violations of these terms</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="warranty-card covered">
+            <div className="warranty-header">
+              <Globe size={24} className="icon-covered" />
+              <h3>10. Governing Law & Dispute Resolution</h3>
+            </div>
+            <div className="warranty-content">
+              <div className="covered-item">
+                <Shield size={20} className="icon-covered" />
+                <span>These terms are governed by and construed in accordance with the laws of Ghana</span>
+              </div>
+              <div className="covered-item">
+                <Shield size={20} className="icon-covered" />
+                <span>Any disputes shall first be attempted to be resolved through good-faith negotiation</span>
+              </div>
+              <div className="covered-item">
+                <Shield size={20} className="icon-covered" />
+                <span>Unresolved disputes may be submitted to the competent courts of Ghana</span>
+              </div>
+              <div className="covered-item">
+                <Shield size={20} className="icon-covered" />
+                <span>Users agree to submit to the personal jurisdiction of Ghanaian courts</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Privacy & Data */}
+      <section className="warranty-details" aria-labelledby="privacy-data">
+        <div className="warranty-section">
+          <h2 id="privacy-data">🔒 Privacy & Data</h2>
+
+          <div className="warranty-card covered">
+            <div className="warranty-header">
+              <Shield size={24} className="icon-covered" />
+              <h3>11. Privacy & Data Protection</h3>
+            </div>
+            <div className="warranty-content">
+              <div className="covered-item">
+                <Shield size={20} className="icon-covered" />
+                <span>Your use of our services is subject to our Privacy Policy, which is incorporated by reference</span>
+              </div>
+              <div className="covered-item">
+                <Shield size={20} className="icon-covered" />
+                <span>We collect and use personal data as described in our Privacy Policy</span>
+              </div>
+              <div className="covered-item">
+                <Shield size={20} className="icon-covered" />
+                <span>We implement reasonable security measures to protect your personal information</span>
+              </div>
+              <div className="covered-item">
+                <Shield size={20} className="icon-covered" />
+                <span>By using our services, you consent to the collection and use of data as outlined in our Privacy Policy</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="warranty-card covered">
+            <div className="warranty-header">
+              <FileText size={24} className="icon-covered" />
+              <h3>12. Severability & Entire Agreement</h3>
+            </div>
+            <div className="warranty-content">
+              <div className="covered-item">
+                <Shield size={20} className="icon-covered" />
+                <span>If any provision of these terms is found to be invalid or unenforceable, the remaining provisions remain in full effect</span>
+              </div>
+              <div className="covered-item">
+                <Shield size={20} className="icon-covered" />
+                <span>These Terms of Use constitute the entire agreement between you and DEETECH COMPUTERS</span>
+              </div>
+              <div className="covered-item">
+                <Shield size={20} className="icon-covered" />
+                <span>No waiver of any term shall be deemed a further or continuing waiver of such term</span>
               </div>
             </div>
           </div>
@@ -249,19 +414,23 @@ const TermsOfUse = () => {
           <div className="notes-list">
             <div className="note-item">
               <strong>🚨 Report Issues</strong>
-              <p>Report unlawful activity immediately to deetechcomputers01@gmail.com</p>
+              <p>Report unlawful activity, security concerns, or policy violations immediately to deetechcomputers01@gmail.com</p>
             </div>
             <div className="note-item">
               <strong>⏸️ Account Termination</strong>
-              <p>We may suspend accounts for violations, fraud, or unlawful activities</p>
+              <p>We may suspend or terminate accounts for violations, fraudulent activities, or unlawful conduct without prior notice</p>
             </div>
             <div className="note-item">
               <strong>🔄 Terms Updates</strong>
-              <p>Terms may be updated periodically; continued use means acceptance</p>
+              <p>Terms may be updated periodically; continued use after changes means acceptance of modified terms</p>
             </div>
             <div className="note-item">
               <strong>🔒 Secure Payments</strong>
-              <p>Only use official payment channels to avoid fraud</p>
+              <p>Only use official payment channels and verify agent credentials to avoid fraud</p>
+            </div>
+            <div className="note-item">
+              <strong>📞 Contact Verification</strong>
+              <p>Always verify contact details through our official website before making payments or sharing sensitive information</p>
             </div>
           </div>
         </div>
@@ -272,11 +441,28 @@ const TermsOfUse = () => {
         <div className="cta-content">
           <h2>Questions About Our Terms?</h2>
           <p>Contact us for any clarification about our Terms of Use or to report any concerns.</p>
+          
+          <div className="contact-methods">
+            <div className="contact-method">
+              <Mail size={20} />
+              <span>Email: deetechcomputers01@gmail.com</span>
+            </div>
+            <div className="contact-method">
+              <Phone size={20} />
+              <span>Phone: +233 059 175 5964</span>
+            </div>
+            <div className="contact-method">
+              <MessageCircle size={20} />
+              <span>WhatsApp: +233 059 175 5964</span>
+            </div>
+          </div>
+          
           <div className="cta-actions">
             <a 
               href="mailto:deetechcomputers01@gmail.com" 
-              className="btn btn-large"
+              className="btn btn-primary"
             >
+              <Mail size={20} />
               Email Support
             </a>
             <a 
@@ -285,12 +471,28 @@ const TermsOfUse = () => {
               rel="noopener noreferrer"
               className="btn btn-secondary"
             >
+              <MessageCircle size={20} />
               WhatsApp Support
             </a>
           </div>
           
+          <div className="response-time">
+            <Clock size={16} />
+            <span>Typically respond within 24 hours during business days</span>
+          </div>
         </div>
       </section>
+
+      {/* Scroll to Top Button */}
+      {showScrollTop && (
+        <button 
+          className="scroll-to-top"
+          onClick={scrollToTop}
+          aria-label="Scroll to top"
+        >
+          <ArrowUp size={20} />
+        </button>
+      )}
     </div>
   );
 };

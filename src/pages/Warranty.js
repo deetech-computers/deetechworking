@@ -1,5 +1,9 @@
 import React from 'react';
 import { Shield, Check, X, AlertTriangle, Clock, Package, Settings, Phone } from 'lucide-react';
+import '../App.css';
+import '../styles/warranty.css';
+
+
 
 const Warranty = () => {
   return (

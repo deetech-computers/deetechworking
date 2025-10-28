@@ -1,0 +1,844 @@
+/* About Page Styles with Enhanced Animations */
+.about-hero {
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  color: var(--white);
+  padding: 4rem 3rem;
+  border-radius: 20px;
+  margin: 2rem 0 4rem 0;
+  position: relative;
+  overflow: hidden;
+  animation: fadeInUp 0.8s ease-out;
+}
+
+.about-hero::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+  animation: enhancedFloat 25s infinite linear;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 800px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.about-hero h1 {
+  font-size: var(--font-size-4xl);
+  margin-bottom: 1rem;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  background: linear-gradient(45deg, #ffffff, #f0f0f0);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: titleGlow 3s ease-in-out infinite alternate;
+}
+
+.hero-subtitle {
+  font-size: var(--font-size-xl);
+  margin-bottom: 1.5rem;
+  opacity: 0.95;
+  font-weight: var(--font-weight-semibold);
+}
+
+.hero-description {
+  font-size: var(--font-size-lg);
+  line-height: 1.7;
+  opacity: 0.9;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Mission & Vision Section */
+.mission-vision {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin: 4rem 0;
+  animation: fadeInUp 0.8s ease-out 0.2s both;
+}
+
+.mission-card,
+.vision-card {
+  background: var(--white);
+  padding: 3rem;
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  border: 1px solid var(--gray-200);
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  position: relative;
+  overflow: hidden;
+}
+
+.mission-card::before,
+.vision-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary-color), var(--primary-light));
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+
+.mission-card:hover::before,
+.vision-card:hover::before {
+  transform: scaleX(1);
+}
+
+.mission-card:hover,
+.vision-card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-xl);
+}
+
+.mission-icon,
+.vision-icon {
+  margin-bottom: 1.5rem;
+  color: var(--primary-color);
+  transition: transform 0.3s ease;
+}
+
+.mission-card:hover .mission-icon,
+.vision-card:hover .vision-icon {
+  transform: scale(1.1) rotate(5deg);
+}
+
+.mission-card h2,
+.vision-card h2 {
+  font-size: var(--font-size-2xl);
+  margin-bottom: 1.5rem;
+  color: var(--gray-800);
+}
+
+.mission-card p,
+.vision-card p {
+  color: var(--gray-600);
+  line-height: 1.7;
+  font-size: var(--font-size-lg);
+  margin: 0;
+}
+
+/* What We Do Section */
+.what-we-do {
+  background: var(--gray-50);
+  padding: 4rem 3rem;
+  border-radius: 20px;
+  margin: 4rem 0;
+  animation: fadeInUp 0.8s ease-out 0.4s both;
+}
+
+.what-we-do h2 {
+  text-align: center;
+  font-size: var(--font-size-3xl);
+  margin-bottom: 3rem;
+  color: var(--gray-800);
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: titleGlow 3s ease-in-out infinite alternate;
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+}
+
+.service-card {
+  background: var(--white);
+  padding: 2.5rem 2rem;
+  border-radius: 16px;
+  box-shadow: var(--shadow-md);
+  text-align: center;
+  border: 1px solid var(--gray-200);
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  position: relative;
+  overflow: hidden;
+}
+
+.service-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(37, 99, 235, 0.05), transparent);
+  transition: left 0.6s ease;
+}
+
+.service-card:hover::before {
+  left: 100%;
+}
+
+.service-card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-xl);
+}
+
+.service-icon {
+  font-size: 3rem;
+  margin-bottom: 1.5rem;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.service-card:hover .service-icon {
+  transform: scale(1.2) rotate(5deg);
+}
+
+.service-card h3 {
+  font-size: var(--font-size-xl);
+  margin-bottom: 1rem;
+  color: var(--gray-800);
+  font-weight: var(--font-weight-semibold);
+}
+
+.service-card p {
+  color: var(--gray-600);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Why Choose Us Section */
+.why-choose-us {
+  padding: 4rem 3rem;
+  margin: 4rem 0;
+  animation: fadeInUp 0.8s ease-out 0.6s both;
+}
+
+.why-choose-us h2 {
+  text-align: center;
+  font-size: var(--font-size-3xl);
+  margin-bottom: 3rem;
+  color: var(--gray-800);
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: titleGlow 3s ease-in-out infinite alternate;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
+}
+
+.feature-card {
+  background: var(--white);
+  padding: 2.5rem 2rem;
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  border: 1px solid var(--gray-200);
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  position: relative;
+  overflow: hidden;
+}
+
+.feature-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary-color), var(--primary-light));
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+
+.feature-card:hover::before {
+  transform: scaleX(1);
+}
+
+.feature-card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-xl);
+}
+
+.feature-card svg {
+  margin-bottom: 1.5rem;
+  color: var(--primary-color);
+  transition: transform 0.3s ease;
+}
+
+.feature-card:hover svg {
+  transform: scale(1.1) rotate(5deg);
+}
+
+.feature-card h3 {
+  font-size: var(--font-size-lg);
+  margin-bottom: 1rem;
+  color: var(--gray-800);
+  font-weight: var(--font-weight-semibold);
+}
+
+.feature-card p {
+  color: var(--gray-600);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Our Values Section */
+.our-values {
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  color: var(--white);
+  padding: 4rem 3rem;
+  border-radius: 20px;
+  margin: 4rem 0;
+  position: relative;
+  overflow: hidden;
+  animation: fadeInUp 0.8s ease-out 0.8s both;
+}
+
+.our-values::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+  animation: enhancedFloat 25s infinite linear;
+}
+
+.our-values h2 {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  font-size: var(--font-size-3xl);
+  margin-bottom: 3rem;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  background: linear-gradient(45deg, #ffffff, #f0f0f0);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: titleGlow 3s ease-in-out infinite alternate;
+}
+
+.values-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
+  position: relative;
+  z-index: 2;
+}
+
+.value-item {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  padding: 2.5rem 2rem;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  text-align: center;
+}
+
+.value-item:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+.value-number {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  color: rgba(255, 255, 255, 0.3);
+  margin-bottom: 1rem;
+  transition: color 0.3s ease;
+}
+
+.value-item:hover .value-number {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.value-item h3 {
+  font-size: var(--font-size-xl);
+  margin-bottom: 1rem;
+  color: var(--white);
+  font-weight: var(--font-weight-semibold);
+}
+
+.value-item p {
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* About CTA Section */
+.about-cta {
+  background: var(--gray-50);
+  padding: 4rem 3rem;
+  border-radius: 20px;
+  margin: 4rem 0;
+  text-align: center;
+  animation: fadeInUp 0.8s ease-out 1s both;
+}
+
+.cta-content h2 {
+  font-size: var(--font-size-3xl);
+  margin-bottom: 1rem;
+  color: var(--gray-800);
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.cta-content p {
+  font-size: var(--font-size-lg);
+  color: var(--gray-600);
+  margin-bottom: 2rem;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.cta-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* Button Styles */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border: 2px solid var(--primary-color);
+  background: var(--white);
+  color: var(--primary-color);
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  min-height: 48px;
+}
+
+.btn:hover {
+  background: var(--primary-color);
+  color: var(--white);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.btn-primary {
+  background: var(--primary-color);
+  color: var(--white);
+  border-color: var(--primary-color);
+}
+
+.btn-primary:hover {
+  background: var(--primary-dark);
+  border-color: var(--primary-dark);
+}
+
+/* Animations - ADD THESE TO MAKE IT WORK */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes titleGlow {
+  from {
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  }
+  to {
+    text-shadow: 0 2px 20px rgba(255, 255, 255, 0.4), 0 4px 30px rgba(255, 255, 255, 0.2);
+  }
+}
+
+@keyframes enhancedFloat {
+  0% { 
+    transform: translate(0, 0) rotate(0deg) scale(1);
+    opacity: 0.05;
+  }
+  25% { 
+    transform: translate(-30px, -30px) rotate(90deg) scale(1.1);
+    opacity: 0.08;
+  }
+  50% { 
+    transform: translate(-60px, -60px) rotate(180deg) scale(1.05);
+    opacity: 0.06;
+  }
+  75% { 
+    transform: translate(-30px, -30px) rotate(270deg) scale(1.1);
+    opacity: 0.08;
+  }
+  100% { 
+    transform: translate(0, 0) rotate(360deg) scale(1);
+    opacity: 0.05;
+  }
+}
+
+/* Add these additional animations for better effects */
+@keyframes float {
+  0% { 
+    transform: translate(0, 0) rotate(0deg);
+  }
+  100% { 
+    transform: translate(-50px, -50px) rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+/* Enhanced hover effects */
+.service-card,
+.feature-card,
+.value-item {
+  position: relative;
+}
+
+.service-card::after,
+.feature-card::after,
+.value-item::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.05), rgba(59, 130, 246, 0.05));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.service-card:hover::after,
+.feature-card:hover::after,
+.value-item:hover::after {
+  opacity: 1;
+}
+
+/* Loading Animation for Images */
+.service-icon,
+.feature-card svg,
+.mission-icon,
+.vision-icon {
+  animation: fadeInUp 0.8s ease-out;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .mission-vision {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  
+  .about-hero,
+  .what-we-do,
+  .why-choose-us,
+  .our-values,
+  .about-cta {
+    padding: 3rem 2rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .about-hero {
+    padding: 2.5rem 1.5rem;
+    margin: 1rem 0 2rem 0;
+  }
+  
+  .about-hero h1 {
+    font-size: var(--font-size-3xl);
+  }
+  
+  .hero-subtitle {
+    font-size: var(--font-size-lg);
+  }
+  
+  .hero-description {
+    font-size: var(--font-size-base);
+  }
+  
+  .mission-card,
+  .vision-card {
+    padding: 2rem 1.5rem;
+  }
+  
+  .services-grid,
+  .features-grid,
+  .values-container {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  
+  .what-we-do,
+  .why-choose-us,
+  .our-values,
+  .about-cta {
+    padding: 2.5rem 1.5rem;
+    margin: 2rem 0;
+  }
+  
+  .cta-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .about-hero {
+    padding: 2rem 1rem;
+  }
+  
+  .about-hero h1 {
+    font-size: var(--font-size-2xl);
+  }
+  
+  .mission-card,
+  .vision-card,
+  .service-card,
+  .feature-card,
+  .value-item {
+    padding: 1.5rem 1rem;
+  }
+  
+  .what-we-do h2,
+  .why-choose-us h2,
+  .our-values h2,
+  .about-cta h2 {
+    font-size: var(--font-size-2xl);
+  }
+  
+  .service-icon {
+    font-size: 2.5rem;
+  }
+}
+
+/* ===== DARK MODE STYLES ===== */
+@media (prefers-color-scheme: dark) {
+  /* About Hero Section - Dark Mode */
+  .about-hero {
+    background: linear-gradient(135deg, #1e3a8a, #1e40af);
+    color: #f8fafc;
+  }
+
+  .about-hero::before {
+    opacity: 0.03;
+  }
+
+  .about-hero h1 {
+    background: linear-gradient(45deg, #f1f5f9, #e2e8f0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Mission & Vision Cards - Dark Mode */
+  .mission-card,
+  .vision-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #f1f5f9;
+  }
+
+  .mission-card h2,
+  .vision-card h2 {
+    color: #f1f5f9;
+  }
+
+  .mission-card p,
+  .vision-card p {
+    color: #cbd5e1;
+  }
+
+  /* What We Do Section - Dark Mode */
+  .what-we-do {
+    background: #0f172a;
+  }
+
+  .what-we-do h2 {
+    background: linear-gradient(135deg, #60a5fa, #3b82f6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .service-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #f1f5f9;
+  }
+
+  .service-card h3 {
+    color: #f1f5f9;
+  }
+
+  .service-card p {
+    color: #cbd5e1;
+  }
+
+  .service-card::before {
+    background: linear-gradient(90deg, transparent, rgba(96, 165, 250, 0.1), transparent);
+  }
+
+  /* Why Choose Us Section - Dark Mode */
+  .why-choose-us h2 {
+    background: linear-gradient(135deg, #60a5fa, #3b82f6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .feature-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #f1f5f9;
+  }
+
+  .feature-card h3 {
+    color: #f1f5f9;
+  }
+
+  .feature-card p {
+    color: #cbd5e1;
+  }
+
+  /* Our Values Section - Dark Mode */
+  .our-values {
+    background: linear-gradient(135deg, #1e3a8a, #1e40af);
+  }
+
+  .our-values h2 {
+    background: linear-gradient(45deg, #f1f5f9, #e2e8f0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .value-item {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(20px);
+  }
+
+  .value-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .value-item h3 {
+    color: #ffffff;
+  }
+
+  .value-item p {
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  /* About CTA Section - Dark Mode */
+  .about-cta {
+    background: #0f172a;
+  }
+
+  .cta-content h2 {
+    background: linear-gradient(135deg, #60a5fa, #3b82f6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .cta-content p {
+    color: #cbd5e1;
+  }
+
+  /* Button Styles - Dark Mode */
+  .btn {
+    background: #1e293b;
+    color: #60a5fa;
+    border-color: #60a5fa;
+  }
+
+  .btn:hover {
+    background: #60a5fa;
+    color: #0f172a;
+  }
+
+  .btn-primary {
+    background: #3b82f6;
+    color: #ffffff;
+    border-color: #3b82f6;
+  }
+
+  .btn-primary:hover {
+    background: #2563eb;
+    color: #ffffff;
+  }
+
+  /* Enhanced hover effects for dark mode */
+  .service-card::after,
+  .feature-card::after,
+  .value-item::after {
+    background: linear-gradient(135deg, rgba(96, 165, 250, 0.08), rgba(59, 130, 246, 0.08));
+  }
+
+  /* Shadow adjustments for dark mode */
+  .mission-card,
+  .vision-card,
+  .service-card,
+  .feature-card {
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+  }
+
+  .mission-card:hover,
+  .vision-card:hover,
+  .service-card:hover,
+  .feature-card:hover {
+    box-shadow: 0 20px 25px rgba(0, 0, 0, 0.4);
+  }
+
+  /* Text color adjustments */
+  .hero-description,
+  .hero-subtitle {
+    color: rgba(255, 255, 255, 0.9);
+  }
+}
+
+/* Smooth transitions for dark mode switching */
+.about-hero,
+.mission-card,
+.vision-card,
+.service-card,
+.feature-card,
+.value-item,
+.what-we-do,
+.why-choose-us,
+.our-values,
+.about-cta {
+  transition: background-color 0.3s ease, 
+              border-color 0.3s ease, 
+              color 0.3s ease,
+              transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+              box-shadow 0.3s ease;
+}
+

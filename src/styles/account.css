@@ -1,0 +1,1043 @@
+/* Account Page Styles with Enhanced Animations */
+.account-page {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
+  animation: account-fadeInUp 0.8s ease-out;
+}
+
+/* Account Header */
+.account-header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  color: var(--white);
+  padding: 3rem;
+  border-radius: 20px;
+  margin-bottom: 3rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.account-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+  animation: account-enhancedFloat 25s infinite linear;
+}
+
+.account-header svg {
+  position: relative;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  padding: 1rem;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.account-header > div {
+  position: relative;
+  z-index: 2;
+}
+
+.account-header h1 {
+  font-size: var(--font-size-4xl);
+  margin-bottom: 0.5rem;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  background: linear-gradient(45deg, #ffffff, #f0f0f0);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: account-titleGlow 3s ease-in-out infinite alternate;
+}
+
+.account-header p {
+  font-size: var(--font-size-lg);
+  opacity: 0.9;
+  margin-bottom: 0.5rem;
+}
+
+.account-affiliate-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  color: var(--white);
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  animation: account-pulse 2s infinite;
+}
+
+/* Account Layout - Mobile First Approach */
+.account-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  animation: account-slideInUp 0.8s ease-out 0.2s both;
+}
+
+/* Sidebar - Positioned above content on mobile */
+.account-sidebar {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--gray-200);
+  height: fit-content;
+  order: 1; /* Ensure sidebar comes first on mobile */
+}
+
+.account-sidebar-tab {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 1rem 1.25rem;
+  border: none;
+  background: transparent;
+  color: var(--gray-600);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: var(--font-weight-medium);
+  margin-bottom: 0.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.account-sidebar-tab::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(37, 99, 235, 0.1), transparent);
+  transition: left 0.6s ease;
+}
+
+.account-sidebar-tab:hover::before {
+  left: 100%;
+}
+
+.account-sidebar-tab:hover {
+  color: var(--primary-color);
+  background: rgba(37, 99, 235, 0.05);
+  transform: translateX(5px);
+}
+
+.account-sidebar-tab.account-active {
+  background: var(--primary-color);
+  color: var(--white);
+  box-shadow: var(--shadow-md);
+  transform: translateX(5px);
+}
+
+.account-sidebar-tab svg {
+  transition: transform 0.3s ease;
+}
+
+.account-sidebar-tab:hover svg,
+.account-sidebar-tab.account-active svg {
+  transform: scale(1.1);
+}
+
+/* Account Content */
+.account-content {
+  background: var(--white);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--gray-200);
+  overflow: hidden;
+  animation: account-fadeInUp 0.8s ease-out 0.4s both;
+  order: 2; /* Ensure content comes after sidebar on mobile */
+}
+
+/* Profile Section */
+.account-profile-section {
+  padding: 2.5rem;
+}
+
+.account-profile-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: var(--font-size-2xl);
+  margin-bottom: 2rem;
+  color: var(--gray-800);
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--gray-200);
+}
+
+.account-profile-section h2 svg {
+  color: var(--primary-color);
+}
+
+.account-profile-form {
+  max-width: 600px;
+}
+
+.account-form-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.account-form-group {
+  margin-bottom: 1.5rem;
+}
+
+.account-form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--gray-700);
+  font-weight: var(--font-weight-medium);
+}
+
+.account-form-group input,
+.account-form-group select {
+  width: 100%;
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--gray-300);
+  border-radius: 12px;
+  font-size: var(--font-size-base);
+  transition: all 0.3s ease;
+  background: var(--white);
+}
+
+.account-form-group input:focus,
+.account-form-group select:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  transform: translateY(-2px);
+}
+
+.account-form-group input:hover,
+.account-form-group select:hover {
+  border-color: var(--gray-400);
+}
+
+.account-disabled-input {
+  background: var(--gray-100) !important;
+  color: var(--gray-500) !important;
+  cursor: not-allowed !important;
+}
+
+.account-form-group small {
+  display: block;
+  margin-top: 0.5rem;
+  color: var(--gray-500);
+  font-size: var(--font-size-sm);
+}
+
+.account-auto-fill-notice {
+  background: var(--gray-50);
+  padding: 1.5rem;
+  border-radius: 12px;
+  border-left: 4px solid var(--info);
+  margin-top: 2rem;
+}
+
+.account-auto-fill-notice p {
+  margin: 0;
+  color: var(--gray-700);
+  line-height: 1.6;
+}
+
+.account-auto-fill-notice strong {
+  color: var(--info);
+}
+
+/* Orders Section */
+.account-orders-section {
+  padding: 2.5rem;
+}
+
+.account-orders-section h2 {
+  font-size: var(--font-size-2xl);
+  margin-bottom: 2rem;
+  color: var(--gray-800);
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--gray-200);
+}
+
+.account-no-orders {
+  text-align: center;
+  padding: 4rem 2rem;
+  color: var(--gray-600);
+}
+
+.account-no-orders svg {
+  margin-bottom: 1.5rem;
+  color: var(--gray-400);
+}
+
+.account-no-orders p {
+  font-size: var(--font-size-lg);
+  margin-bottom: 2rem;
+}
+
+.account-orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.account-order-card {
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.account-order-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary-color), var(--primary-light));
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+
+.account-order-card:hover::before {
+  transform: scaleX(1);
+}
+
+.account-order-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-lg);
+}
+
+.account-order-header {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.account-order-header h3 {
+  font-size: var(--font-size-lg);
+  color: var(--gray-800);
+  margin-bottom: 0.5rem;
+}
+
+.account-order-date {
+  color: var(--gray-500);
+  font-size: var(--font-size-sm);
+}
+
+.account-order-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.account-status-badge {
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  text-transform: capitalize;
+}
+
+.account-status-badge.pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.account-status-badge.processing {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.account-status-badge.shipped {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.account-status-badge.delivered {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.account-status-badge.cancelled {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.account-order-details {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background: var(--gray-50);
+  border-radius: 8px;
+}
+
+.account-order-details p {
+  margin: 0;
+  color: var(--gray-700);
+}
+
+.account-order-items-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+
+.account-order-item-preview {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: var(--white);
+  border-radius: 8px;
+  border: 1px solid var(--gray-200);
+}
+
+.account-order-item-preview img {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.account-order-item-preview span {
+  font-size: var(--font-size-sm);
+  color: var(--gray-700);
+}
+
+/* Auth Required */
+.account-auth-required {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: var(--white);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.account-auth-required h2 {
+  font-size: var(--font-size-2xl);
+  margin-bottom: 1rem;
+  color: var(--gray-800);
+}
+
+.account-auth-required p {
+  color: var(--gray-600);
+  margin-bottom: 2rem;
+  font-size: var(--font-size-lg);
+}
+
+/* Toast Notifications */
+.account-toast-notification {
+  position: fixed;
+  top: 2rem;
+  right: 2rem;
+  background: var(--white);
+  border-radius: 12px;
+  padding: 1rem 1.5rem;
+  box-shadow: var(--shadow-xl);
+  border-left: 4px solid var(--success);
+  z-index: 1000;
+  animation: account-slideInRight 0.3s ease-out;
+  max-width: 400px;
+}
+
+.account-toast-notification.account-toast-error {
+  border-left-color: var(--error);
+}
+
+.account-toast-notification.account-toast-success {
+  border-left-color: var(--success);
+}
+
+.account-toast-content {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.account-toast-message {
+  color: var(--gray-800);
+  font-weight: var(--font-weight-medium);
+}
+
+/* Wishlist & Affiliate Sections */
+.account-wishlist-section,
+.account-affiliate-section {
+  padding: 0;
+}
+
+/* Animations */
+@keyframes account-fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes account-slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes account-titleGlow {
+  from {
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  }
+  to {
+    text-shadow: 0 2px 20px rgba(255, 255, 255, 0.4), 0 4px 30px rgba(255, 255, 255, 0.2);
+  }
+}
+
+@keyframes account-enhancedFloat {
+  0% { 
+    transform: translate(0, 0) rotate(0deg) scale(1);
+    opacity: 0.05;
+  }
+  25% { 
+    transform: translate(-30px, -30px) rotate(90deg) scale(1.1);
+    opacity: 0.08;
+  }
+  50% { 
+    transform: translate(-60px, -60px) rotate(180deg) scale(1.05);
+    opacity: 0.06;
+  }
+  75% { 
+    transform: translate(-30px, -30px) rotate(270deg) scale(1.1);
+    opacity: 0.08;
+  }
+  100% { 
+    transform: translate(0, 0) rotate(360deg) scale(1);
+    opacity: 0.05;
+  }
+}
+
+@keyframes account-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.4);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 10px rgba(255, 255, 255, 0);
+  }
+}
+
+@keyframes account-slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes account-fadeOut {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+/* Loading States Enhancement */
+@keyframes account-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Form Validation Styles */
+.account-form-group input:invalid:not(:focus):not(:placeholder-shown) {
+  border-color: var(--error);
+  background: rgba(239, 68, 68, 0.05);
+}
+
+.account-form-group input:valid:not(:focus):not(:placeholder-shown) {
+  border-color: var(--success);
+  background: rgba(16, 185, 129, 0.05);
+}
+
+/* Responsive Design - Mobile First with Desktop Enhancements */
+
+/* Tablet Styles */
+@media (min-width: 768px) {
+  .account-page {
+    padding: 1rem;
+  }
+  
+  .account-header {
+    flex-direction: row;
+    text-align: left;
+    gap: 1.5rem;
+    padding: 2rem 1.5rem;
+  }
+  
+  .account-header h1 {
+    font-size: var(--font-size-3xl);
+  }
+  
+  .account-form-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+  
+  .account-order-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0;
+  }
+  
+  .account-order-details {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+  
+  .account-toast-notification {
+    right: 1rem;
+    left: auto;
+    max-width: 400px;
+  }
+}
+
+/* Desktop Styles */
+@media (min-width: 1024px) {
+  .account-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 2rem;
+  }
+  
+  .account-sidebar {
+    position: sticky;
+    top: 2rem;
+    order: 1;
+  }
+  
+  .account-content {
+    order: 2;
+  }
+  
+  .account-profile-section,
+  .account-orders-section {
+    padding: 2.5rem;
+  }
+  
+  .account-header {
+    padding: 3rem;
+  }
+}
+
+/* Large Desktop Styles */
+@media (min-width: 1200px) {
+  .account-layout {
+    grid-template-columns: 300px 1fr;
+  }
+}
+
+/* Small Mobile Optimizations */
+@media (max-width: 480px) {
+  .account-header {
+    padding: 1.5rem;
+  }
+  
+  .account-profile-section,
+  .account-orders-section {
+    padding: 1.5rem;
+  }
+  
+  .account-order-card {
+    padding: 1.5rem;
+  }
+  
+  .account-order-items-preview {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .account-sidebar-tab {
+    padding: 0.875rem 1rem;
+    font-size: var(--font-size-sm);
+  }
+  
+  .account-toast-notification {
+    right: 0.5rem;
+    left: 0.5rem;
+    max-width: none;
+  }
+}
+
+/* ===== ACCOUNT PAGE DARK MODE ===== */
+
+/* Account Page - Dark Mode */
+.dark-mode .account-page {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+/* Account Header - Dark Mode */
+.dark-mode .account-header {
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary-darker));
+  color: var(--text-primary);
+  border: 1px solid var(--border-light);
+}
+
+.dark-mode .account-header h1 {
+  background: linear-gradient(45deg, #ffffff, #e5e7eb);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.dark-mode .account-header p {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.dark-mode .account-affiliate-badge {
+  background: rgba(255, 255, 255, 0.3) !important;
+  color: white !important;
+  border: 1px solid rgba(255, 255, 255, 0.5) !important;
+}
+
+/* Account Layout - Dark Mode */
+.dark-mode .account-layout {
+  background: transparent;
+}
+
+/* Sidebar - Dark Mode */
+.dark-mode .account-sidebar {
+  background: var(--gray-100);
+  border: 1px solid var(--border-light);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.dark-mode .account-sidebar-tab {
+  color: white !important;
+  background: transparent;
+}
+
+.dark-mode .account-sidebar-tab:hover {
+  color: var(--primary-light) !important;
+  background: rgba(59, 130, 246, 0.1);
+}
+
+.dark-mode .account-sidebar-tab.account-active {
+  background: var(--primary-light);
+  color: var(--bg-primary) !important;
+  box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+}
+
+/* Make sure the icons in sidebar tabs are also the right colors */
+.dark-mode .account-sidebar-tab svg {
+  color: white !important;
+}
+
+.dark-mode .account-sidebar-tab:hover svg {
+  color: var(--primary-light) !important;
+}
+
+.dark-mode .account-sidebar-tab.account-active svg {
+  color: var(--bg-primary) !important;
+}
+
+/* Account Content - Dark Mode */
+.dark-mode .account-content {
+  background: var(--gray-100);
+  border: 1px solid var(--border-light);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+/* Profile Section - Dark Mode */
+.dark-mode .account-profile-section {
+  background: transparent;
+}
+
+.dark-mode .account-profile-section h2 {
+  color: var(--text-primary);
+  border-bottom: 2px solid var(--border-light);
+}
+
+.dark-mode .account-profile-section h2 svg {
+  color: var(--primary-light);
+}
+
+.dark-mode .account-form-group label {
+  color: var(--text-primary);
+}
+
+.dark-mode .account-form-group input,
+.dark-mode .account-form-group select {
+  background: var(--gray-50);
+  border: 2px solid var(--border-light);
+  color: var(--text-primary);
+}
+
+.dark-mode .account-form-group input:focus,
+.dark-mode .account-form-group select:focus {
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+.dark-mode .account-disabled-input {
+  background: var(--gray-200) !important;
+  color: var(--text-secondary) !important;
+}
+
+.dark-mode .account-form-group small {
+  color: var(--text-secondary);
+}
+
+.dark-mode .account-auto-fill-notice {
+  background: rgba(255, 255, 255, 0.05);
+  border-left: 4px solid var(--info);
+}
+
+.dark-mode .account-auto-fill-notice p {
+  color: var(--text-secondary);
+}
+
+.dark-mode .account-auto-fill-notice strong {
+  color: var(--info-light);
+}
+
+/* Orders Section - Dark Mode */
+.dark-mode .account-orders-section {
+  background: transparent;
+}
+
+.dark-mode .account-orders-section h2 {
+  color: var(--text-primary);
+  border-bottom: 2px solid var(--border-light);
+}
+
+.dark-mode .account-no-orders {
+  color: var(--text-secondary);
+}
+
+.dark-mode .account-no-orders svg {
+  color: var(--gray-500);
+}
+
+/* Order Cards - Dark Mode */
+.dark-mode .account-order-card {
+  background: var(--gray-50);
+  border: 1px solid var(--border-light);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.dark-mode .account-order-card:hover {
+  background: var(--gray-100);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+}
+
+.dark-mode .account-order-header h3 {
+  color: var(--text-primary);
+}
+
+.dark-mode .account-order-date {
+  color: var(--text-secondary);
+}
+
+/* Status Badges - Dark Mode */
+.dark-mode .account-status-badge.pending {
+  background: rgba(251, 191, 36, 0.2);
+  color: #fbbf24;
+}
+
+.dark-mode .account-status-badge.processing {
+  background: rgba(59, 130, 246, 0.2);
+  color: #60a5fa;
+}
+
+.dark-mode .account-status-badge.shipped {
+  background: rgba(34, 197, 94, 0.2);
+  color: #4ade80;
+}
+
+.dark-mode .account-status-badge.delivered {
+  background: rgba(34, 197, 94, 0.3);
+  color: #4ade80;
+}
+
+.dark-mode .account-status-badge.cancelled {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+}
+
+.dark-mode .account-order-details {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.dark-mode .account-order-details p {
+  color: var(--text-secondary);
+}
+
+.dark-mode .account-order-item-preview {
+  background: var(--gray-100);
+  border: 1px solid var(--border-light);
+}
+
+.dark-mode .account-order-item-preview span {
+  color: var(--text-secondary);
+}
+
+/* Auth Required - Dark Mode */
+.dark-mode .account-auth-required {
+  background: var(--gray-100);
+  border: 1px solid var(--border-light);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.dark-mode .account-auth-required h2 {
+  color: var(--text-primary);
+}
+
+.dark-mode .account-auth-required p {
+  color: var(--text-secondary);
+}
+
+/* Toast Notifications - Dark Mode */
+.dark-mode .account-toast-notification {
+  background: var(--gray-100);
+  border: 1px solid var(--border-light);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+}
+
+.dark-mode .account-toast-notification.account-toast-error {
+  border-left-color: #f87171;
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(239, 68, 68, 0.05) 100%);
+}
+
+.dark-mode .account-toast-notification.account-toast-success {
+  border-left-color: #4ade80;
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(34, 197, 94, 0.05) 100%);
+}
+
+.dark-mode .account-toast-message {
+  color: var(--text-primary);
+}
+
+/* Form Validation - Dark Mode */
+.dark-mode .account-form-group input:invalid:not(:focus):not(:placeholder-shown) {
+  border-color: #f87171;
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.dark-mode .account-form-group input:valid:not(:focus):not(:placeholder-shown) {
+  border-color: #4ade80;
+  background: rgba(34, 197, 94, 0.1);
+}
+
+/* Enhanced contrast for important elements */
+.dark-mode .account-header h1,
+.dark-mode .account-profile-section h2,
+.dark-mode .account-orders-section h2 {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Focus States - Dark Mode */
+.dark-mode .account-sidebar-tab:focus,
+.dark-mode .account-form-group input:focus,
+.dark-mode .account-order-card:focus {
+  outline: 2px solid var(--primary-light);
+  outline-offset: 2px;
+}
+
+/* High Contrast Mode Support - Dark Mode */
+@media (prefers-contrast: high) {
+  .dark-mode .account-sidebar,
+  .dark-mode .account-content,
+  .dark-mode .account-order-card {
+    border: 2px solid var(--border-light);
+  }
+}
+
+/* Reduced Motion Support - Dark Mode */
+@media (prefers-reduced-motion: reduce) {
+  .dark-mode .account-header::before {
+    animation: none;
+  }
+  
+  .dark-mode .account-sidebar-tab:hover,
+  .dark-mode .account-order-card:hover {
+    transform: none;
+  }
+}
+
+/* Mobile Responsive - Dark Mode */
+@media (max-width: 768px) {
+  .dark-mode .account-header,
+  .dark-mode .account-sidebar,
+  .dark-mode .account-content {
+    background: var(--gray-100);
+  }
+}
+
+/* Smooth transitions for dark mode toggle */
+.account-page,
+.account-header,
+.account-sidebar,
+.account-content,
+.account-order-card,
+.account-sidebar-tab,
+.account-form-group input,
+.account-form-group select {
+  transition: background-color 0.3s ease, 
+              border-color 0.3s ease, 
+              color 0.3s ease,
+              box-shadow 0.3s ease;
+}
+
+/* Print Styles - Dark Mode */
+@media print {
+  .dark-mode .account-header {
+    background: #f8f9fa !important;
+    color: black !important;
+  }
+  
+  .dark-mode .account-sidebar,
+  .dark-mode .account-content,
+  .dark-mode .account-order-card {
+    background: white !important;
+    color: black !important;
+    border: 1px solid #ccc !important;
+  }
+}

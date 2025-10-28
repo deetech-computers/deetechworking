@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../config/supabase';
-import { Users, Search, Trash2, Eye, Mail, Phone, Calendar, Shield, X, UserCheck, UserX } from 'lucide-react';
+import { Users, Search, Trash2, Eye, Mail, Phone, Calendar, Shield, X, UserCheck, UserX, AlertCircle, Key } from 'lucide-react';
+import '../App.css';
+import '../styles/adminuser.css';
 
 // User Details Modal Component
 const UserDetailsModal = ({ user, onClose, onUserUpdate }) => {
@@ -128,7 +130,7 @@ const UserDetailsModal = ({ user, onClose, onUserUpdate }) => {
 };
 
 // Confirmation Modal Component
-const ConfirmationModal = ({ isOpen, onClose, onConfirm, title, message, user }) => {
+const ConfirmationModal = ({ isOpen, onClose, onConfirm, title, message, user, isAdminUser, requiresServiceKey }) => {
   if (!isOpen) return null;
 
   return (
@@ -150,14 +152,36 @@ const ConfirmationModal = ({ isOpen, onClose, onConfirm, title, message, user })
               )}
             </div>
           )}
+          
+          {requiresServiceKey && (
+            <div className="admin-warning">
+              <AlertCircle size={20} />
+              <div>
+                <strong>Admin Permission Required</strong>
+                <p>This action requires service role permissions. Make sure you're using a service key with admin privileges.</p>
+              </div>
+            </div>
+          )}
+
+          {isAdminUser && (
+            <div className="admin-warning">
+              <Key size={20} />
+              <div>
+                <strong>Protected Admin User</strong>
+                <p>This user has admin privileges and cannot be deleted through the dashboard for security reasons.</p>
+              </div>
+            </div>
+          )}
         </div>
         <div className="modal-actions">
           <button onClick={onClose} className="btn btn-secondary">
             Cancel
           </button>
-          <button onClick={onConfirm} className="btn btn-danger">
-            Confirm Delete
-          </button>
+          {!isAdminUser && (
+            <button onClick={onConfirm} className="btn btn-danger">
+              {requiresServiceKey ? 'Delete with Service Key' : 'Confirm Delete'}
+            </button>
+          )}
         </div>
       </div>
     </div>
@@ -173,12 +197,16 @@ const AdminUsers = () => {
   const [showUserDetails, setShowUserDetails] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [userToDelete, setUserToDelete] = useState(null);
+  const [deleteError, setDeleteError] = useState(null);
   const [stats, setStats] = useState({
     total: 0,
     active: 0,
     inactive: 0,
     verified: 0
   });
+
+  // Admin email for protection
+  const ADMIN_EMAIL = 'cartadaniel01@gmail.com';
 
   useEffect(() => {
     loadUsers();
@@ -211,14 +239,29 @@ const AdminUsers = () => {
     setStats({ total, active, inactive, verified });
   };
 
-  const deleteUser = async (userId) => {
+  const deleteUser = async (userId, userEmail) => {
     try {
-      // This will delete both the auth user and the public user record due to CASCADE
+      setDeleteError(null);
+      
+      // Check if user is admin
+      if (userEmail === ADMIN_EMAIL) {
+        setDeleteError('Cannot delete admin user for security reasons.');
+        return;
+      }
+
+      // Method 1: Try using admin API (requires service role key)
+      console.log('Attempting to delete user:', userId);
+      
       const { error } = await supabase.auth.admin.deleteUser(userId);
       
-      if (error) throw error;
+      if (error) {
+        // If admin API fails, try alternative method
+        console.log('Admin API failed, trying alternative method...');
+        await deleteUserAlternative(userId);
+        return;
+      }
       
-      // Remove user from local state
+      // Success - remove from local state
       setUsers(prev => prev.filter(user => user.id !== userId));
       setShowDeleteModal(false);
       setUserToDelete(null);
@@ -228,24 +271,62 @@ const AdminUsers = () => {
       
     } catch (error) {
       console.error('Error deleting user:', error);
-      alert('Error deleting user: ' + error.message);
+      setDeleteError(error.message || 'Failed to delete user. Please check your permissions.');
+    }
+  };
+
+  // Alternative method for user deletion
+  const deleteUserAlternative = async (userId) => {
+    try {
+      // Method 2: Deactivate user instead of deleting
+      const { error: updateError } = await supabase
+        .from('users')
+        .update({ 
+          is_active: false,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', userId);
+
+      if (updateError) throw updateError;
+
+      // Method 3: Delete from custom users table only
+      const { error: deleteError } = await supabase
+        .from('users')
+        .delete()
+        .eq('id', userId);
+
+      if (deleteError) {
+        console.log('Could not delete from users table, user deactivated instead');
+        // User is deactivated but still in database
+      }
+
+      // Update local state
+      setUsers(prev => prev.filter(user => user.id !== userId));
+      setShowDeleteModal(false);
+      setUserToDelete(null);
+      
+    } catch (error) {
+      console.error('Alternative delete method failed:', error);
+      throw new Error('User deactivation failed: ' + error.message);
     }
   };
 
   const handleDeleteClick = (user) => {
     setUserToDelete(user);
     setShowDeleteModal(true);
+    setDeleteError(null);
   };
 
   const confirmDelete = () => {
     if (userToDelete) {
-      deleteUser(userToDelete.id);
+      deleteUser(userToDelete.id, userToDelete.email);
     }
   };
 
   const cancelDelete = () => {
     setShowDeleteModal(false);
     setUserToDelete(null);
+    setDeleteError(null);
   };
 
   const viewUserDetails = (user) => {
@@ -260,6 +341,11 @@ const AdminUsers = () => {
 
   const handleUserUpdate = () => {
     loadUsers(); // Reload users after update
+  };
+
+  // Check if user is admin
+  const isAdminUser = (user) => {
+    return user.email === ADMIN_EMAIL || user.role === 'admin';
   };
 
   // Filter users based on search term
@@ -324,6 +410,15 @@ const AdminUsers = () => {
         </div>
       </div>
 
+      {/* Permissions Notice */}
+      <div className="permissions-notice">
+        <AlertCircle size={18} />
+        <div>
+          <strong>Permissions Notice:</strong> User deletion requires service role permissions. 
+          Some actions may be limited based on your current access level.
+        </div>
+      </div>
+
       <div className="admin-controls">
         <div className="search-box with-icon">
           <Search size={20} />
@@ -359,6 +454,11 @@ const AdminUsers = () => {
                         user.first_name.charAt(0).toUpperCase() : 
                         user.email.charAt(0).toUpperCase()
                       }
+                      {isAdminUser(user) && (
+                        <span className="admin-badge" title="Admin User">
+                          <Key size={10} />
+                        </span>
+                      )}
                     </div>
                     <div className="user-details">
                       <div className="user-name">
@@ -366,6 +466,9 @@ const AdminUsers = () => {
                           ? `${user.first_name} ${user.last_name}`
                           : 'No Name Set'
                         }
+                        {isAdminUser(user) && (
+                          <span className="admin-tag">Admin</span>
+                        )}
                       </div>
                       <div className="user-email">
                         <Mail size={14} />
@@ -421,13 +524,15 @@ const AdminUsers = () => {
                       <Eye size={16} />
                     </button>
                     
-                    <button 
-                      onClick={() => handleDeleteClick(user)}
-                      className="btn-icon btn-danger"
-                      title="Delete User"
-                    >
-                      <Trash2 size={16} />
-                    </button>
+                    {!isAdminUser(user) && (
+                      <button 
+                        onClick={() => handleDeleteClick(user)}
+                        className="btn-icon btn-danger"
+                        title="Delete User"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    )}
                   </div>
                 </td>
               </tr>
@@ -466,7 +571,19 @@ const AdminUsers = () => {
         title="Delete User Account"
         message="Are you sure you want to permanently delete this user account? This action cannot be undone and will remove all user data including orders and affiliate information."
         user={userToDelete}
+        isAdminUser={userToDelete && isAdminUser(userToDelete)}
+        requiresServiceKey={true}
       />
+
+      {deleteError && (
+        <div className="error-message">
+          <AlertCircle size={18} />
+          <span>{deleteError}</span>
+          <button onClick={() => setDeleteError(null)} className="close-error">
+            <X size={16} />
+          </button>
+        </div>
+      )}
     </div>
   );
 };

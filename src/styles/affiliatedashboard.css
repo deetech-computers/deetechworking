@@ -1,0 +1,1640 @@
+/* Affiliate Dashboard Styles with Enhanced Animations */
+.affiliate-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.affiliate-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+/* Header Section */
+.affiliate-dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  color: var(--white);
+  padding: 3rem;
+  border-radius: 20px;
+  margin-bottom: 2rem;
+  position: relative;
+  overflow: hidden;
+  animation: fadeInUp 0.8s ease-out;
+}
+
+.affiliate-dashboard-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+  animation: enhancedFloat 25s infinite linear;
+}
+
+.affiliate-header-content {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+}
+
+.affiliate-dashboard-header h1 {
+  font-size: var(--font-size-4xl);
+  margin-bottom: 0.5rem;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  background: linear-gradient(45deg, #ffffff, #f0f0f0);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: titleGlow 3s ease-in-out infinite alternate;
+}
+
+.affiliate-dashboard-header p {
+  font-size: var(--font-size-lg);
+  opacity: 0.9;
+  margin-bottom: 1rem;
+}
+
+.affiliate-performance-indicator {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.affiliate-performance-tier-badge,
+.affiliate-referral-trend {
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.affiliate-performance-tier-badge.gold { background: rgba(245, 158, 11, 0.2); }
+.affiliate-performance-tier-badge.silver { background: rgba(156, 163, 175, 0.2); }
+.affiliate-performance-tier-badge.bronze { background: rgba(180, 83, 9, 0.2); }
+.affiliate-performance-tier-badge.blue { background: rgba(37, 99, 235, 0.2); }
+
+.affiliate-referral-trend.active { background: rgba(34, 197, 94, 0.2); }
+.affiliate-referral-trend.moderate { background: rgba(245, 158, 11, 0.2); }
+.affiliate-referral-trend.inactive { background: rgba(156, 163, 175, 0.2); }
+
+.affiliate-header-actions {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 1rem;
+}
+
+/* Affiliate Code Card */
+.affiliate-code-card {
+  background: var(--white);
+  border-radius: 20px;
+  padding: 2.5rem;
+  box-shadow: var(--shadow-xl);
+  border: 1px solid var(--gray-200);
+  animation: slideInUp 0.8s ease-out 0.2s both;
+  position: relative;
+  overflow: hidden;
+}
+
+.affiliate-code-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary-color), var(--primary-light), var(--success));
+  animation: shimmer 3s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0%, 100% { transform: translateX(-100%); }
+  50% { transform: translateX(100%); }
+}
+
+.affiliate-code-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.affiliate-code-info h3 {
+  font-size: var(--font-size-xl);
+  margin-bottom: 0.5rem;
+  color: var(--gray-800);
+}
+
+.affiliate-code-info p {
+  color: var(--gray-600);
+  margin-bottom: 1rem;
+}
+
+.affiliate-commission-info {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.affiliate-commission-rate {
+  background: linear-gradient(135deg, var(--success), #059669);
+  color: var(--white);
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.affiliate-commission-note {
+  font-size: var(--font-size-sm);
+  color: var(--gray-500);
+}
+
+.affiliate-code-display {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: var(--gray-50);
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  border: 2px solid var(--primary-color);
+  min-width: 300px;
+}
+
+.affiliate-code {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--primary-color);
+  letter-spacing: 2px;
+  font-family: var(--font-mono);
+}
+
+.affiliate-copy-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--primary-color);
+  color: var(--white);
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+.affiliate-copy-btn:hover {
+  background: var(--primary-dark);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.affiliate-copy-btn.affiliate-copied {
+  background: var(--success);
+}
+
+.affiliate-code-stats {
+  display: flex;
+  gap: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--gray-200);
+  flex-wrap: wrap;
+}
+
+.affiliate-stat-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--gray-600);
+  font-size: var(--font-size-sm);
+}
+
+.affiliate-stat-item svg {
+  color: var(--primary-color);
+}
+
+/* Enhanced Stats Grid */
+.affiliate-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0;
+}
+
+.affiliate-stat-card {
+  background: linear-gradient(135deg, var(--white), var(--gray-50));
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: var(--shadow-lg);
+  border-left: 6px solid var(--primary-color);
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  position: relative;
+  overflow: hidden;
+  animation: fadeInUp 0.8s ease-out;
+}
+
+.affiliate-stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary-color), var(--primary-light));
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+
+.affiliate-stat-card:hover::before {
+  transform: scaleX(1);
+}
+
+.affiliate-stat-card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-xl);
+}
+
+.affiliate-stat-card.affiliate-primary { border-left-color: var(--primary-color); }
+.affiliate-stat-card.affiliate-success { border-left-color: var(--success); }
+.affiliate-stat-card.affiliate-warning { border-left-color: var(--warning); }
+.affiliate-stat-card.affiliate-info { border-left-color: var(--info); }
+.affiliate-stat-card.affiliate-premium { border-left-color: #8b5cf6; }
+.affiliate-stat-card.affiliate-secondary { border-left-color: var(--secondary-color); }
+
+.affiliate-stat-icon {
+  padding: 1rem;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--primary-light), var(--primary-color));
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  box-shadow: var(--shadow-md);
+}
+
+.affiliate-stat-card:hover .affiliate-stat-icon {
+  transform: scale(1.1) rotate(5deg);
+}
+
+.affiliate-stat-icon.affiliate-primary { 
+  background: linear-gradient(135deg, var(--primary-light), var(--primary-color));
+}
+.affiliate-stat-icon.affiliate-success { 
+  background: linear-gradient(135deg, var(--success), #059669);
+}
+.affiliate-stat-icon.affiliate-warning { 
+  background: linear-gradient(135deg, var(--warning), #d97706);
+}
+.affiliate-stat-icon.affiliate-info { 
+  background: linear-gradient(135deg, var(--info), var(--primary-dark));
+}
+.affiliate-stat-icon.affiliate-premium { 
+  background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+}
+.affiliate-stat-icon.affiliate-secondary { 
+  background: linear-gradient(135deg, var(--secondary-color), var(--secondary-dark));
+}
+
+.affiliate-stat-info h3 {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  margin: 0;
+  background: linear-gradient(135deg, var(--gray-800), var(--gray-700));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.affiliate-stat-info p {
+  margin: 0.5rem 0 0 0;
+  color: var(--gray-600);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-base);
+}
+
+.affiliate-stat-subtext {
+  font-size: var(--font-size-sm);
+  color: var(--gray-500);
+  margin-top: 0.5rem;
+}
+
+/* Performance Overview */
+.affiliate-performance-overview {
+  background: var(--white);
+  border-radius: 20px;
+  padding: 2.5rem;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--gray-200);
+  animation: slideInUp 0.8s ease-out 0.4s both;
+}
+
+.affiliate-performance-overview h3 {
+  font-size: var(--font-size-2xl);
+  margin-bottom: 2rem;
+  color: var(--gray-800);
+  text-align: center;
+}
+
+.affiliate-performance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+}
+
+.affiliate-performance-card {
+  background: var(--gray-50);
+  padding: 2rem;
+  border-radius: 16px;
+  border: 1px solid var(--gray-200);
+  transition: all 0.3s ease;
+}
+
+.affiliate-performance-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-md);
+}
+
+.affiliate-performance-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--gray-800);
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--primary-color);
+}
+
+.affiliate-performance-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.affiliate-performance-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem;
+  background: var(--white);
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.affiliate-performance-item:hover {
+  background: var(--gray-100);
+  transform: translateX(5px);
+}
+
+.affiliate-label {
+  color: var(--gray-600);
+  font-weight: var(--font-weight-medium);
+}
+
+.affiliate-value {
+  color: var(--gray-800);
+  font-weight: var(--font-weight-semibold);
+}
+
+.affiliate-value.affiliate-success { color: var(--success); }
+.affiliate-value.affiliate-warning { color: var(--warning); }
+.affiliate-value.affiliate-danger { color: var(--error); }
+.affiliate-value.affiliate-info { color: var(--info); }
+
+.affiliate-tier-gold { color: #f59e0b; }
+.affiliate-tier-silver { color: #9ca3af; }
+.affiliate-tier-bronze { color: #b45309; }
+.affiliate-tier-blue { color: var(--primary-color); }
+
+/* Time Filter Section */
+.affiliate-time-filter-section {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--gray-200);
+  animation: slideInUp 0.8s ease-out 0.6s both;
+}
+
+.affiliate-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.affiliate-section-header h3 {
+  font-size: var(--font-size-xl);
+  color: var(--gray-800);
+  margin: 0;
+}
+
+.affiliate-filter-info {
+  color: var(--gray-600);
+  margin: 0.25rem 0 0 0;
+  font-size: var(--font-size-sm);
+}
+
+.affiliate-filter-options {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.affiliate-filter-btn {
+  padding: 0.75rem 1.5rem;
+  border: 1px solid var(--gray-300);
+  background: var(--white);
+  color: var(--gray-600);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: var(--font-weight-medium);
+}
+
+.affiliate-filter-btn:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+  transform: translateY(-2px);
+}
+
+.affiliate-filter-btn.affiliate-active {
+  background: var(--primary-color);
+  color: var(--white);
+  border-color: var(--primary-color);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+/* Referrals Section */
+.affiliate-referrals-section {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--gray-200);
+  animation: slideInUp 0.8s ease-out 0.8s both;
+}
+
+.affiliate-no-referrals {
+  text-align: center;
+  padding: 4rem 2rem;
+  color: var(--gray-600);
+}
+
+.affiliate-no-referrals svg {
+  margin-bottom: 1rem;
+  color: var(--gray-400);
+}
+
+.affiliate-no-referrals h3 {
+  font-size: var(--font-size-xl);
+  margin-bottom: 1rem;
+  color: var(--gray-700);
+}
+
+.affiliate-no-referrals p {
+  margin-bottom: 2rem;
+  line-height: 1.6;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Referrals Table */
+.affiliate-referrals-table-container {
+  background: var(--white);
+  border-radius: 12px;
+  border: 1px solid var(--gray-200);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.affiliate-table-header {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: var(--gray-50);
+  border-bottom: 1px solid var(--gray-200);
+  font-weight: var(--font-weight-semibold);
+  color: var(--gray-700);
+}
+
+.affiliate-table-body {
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+.affiliate-table-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--gray-200);
+  transition: all 0.3s ease;
+  align-items: center;
+}
+
+.affiliate-table-row:hover {
+  background: var(--gray-50);
+  transform: translateX(5px);
+}
+
+.affiliate-table-row:last-child {
+  border-bottom: none;
+}
+
+.affiliate-table-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.affiliate-customer-info {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.affiliate-customer-name {
+  font-weight: var(--font-weight-medium);
+  color: var(--gray-800);
+}
+
+.affiliate-customer-email {
+  font-size: var(--font-size-sm);
+  color: var(--gray-500);
+}
+
+.affiliate-order-amount {
+  font-weight: var(--font-weight-semibold);
+  color: var(--gray-800);
+}
+
+.affiliate-commission-info {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.affiliate-commission-amount {
+  font-weight: var(--font-weight-semibold);
+  color: var(--success);
+}
+
+.affiliate-commission-percentage {
+  font-size: var(--font-size-sm);
+  color: var(--gray-500);
+}
+
+.affiliate-referral-date {
+  color: var(--gray-600);
+  font-size: var(--font-size-sm);
+}
+
+/* Status Badges */
+.affiliate-status-badge {
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.affiliate-status-badge.orange {
+  background: #fed7aa;
+  color: #9a3412;
+}
+
+.affiliate-status-badge.blue {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.affiliate-status-badge.green {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.affiliate-status-badge.red {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.affiliate-status-badge.gray {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+/* Help Section */
+.affiliate-help-section {
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  color: var(--white);
+  border-radius: 20px;
+  padding: 3rem;
+  margin: 2rem 0;
+  position: relative;
+  overflow: hidden;
+  animation: slideInUp 0.8s ease-out 1s both;
+}
+
+.affiliate-help-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+  animation: enhancedFloat 25s infinite linear;
+}
+
+.affiliate-help-section h3 {
+  position: relative;
+  z-index: 2;
+  font-size: var(--font-size-2xl);
+  margin-bottom: 2rem;
+  text-align: center;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.affiliate-help-tips {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+  position: relative;
+  z-index: 2;
+}
+
+.affiliate-tip-card {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  padding: 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: all 0.3s ease;
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.affiliate-tip-card:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.affiliate-tip-card svg {
+  color: var(--warning);
+  flex-shrink: 0;
+}
+
+.affiliate-tip-content h4 {
+  margin-bottom: 0.5rem;
+  font-size: var(--font-size-lg);
+}
+
+.affiliate-tip-content p {
+  opacity: 0.9;
+  line-height: 1.5;
+  margin-bottom: 1rem;
+}
+
+.affiliate-tier-progress {
+  margin-top: 1rem;
+}
+
+.affiliate-progress-bar {
+  width: 100%;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+}
+
+.affiliate-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--warning), var(--success));
+  border-radius: 4px;
+  transition: width 0.8s ease;
+}
+
+.affiliate-progress-text {
+  font-size: var(--font-size-sm);
+  opacity: 0.8;
+}
+
+.affiliate-help-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 2;
+}
+
+/* Commission Guide */
+.affiliate-commission-guide {
+  background: var(--white);
+  border-radius: 20px;
+  padding: 3rem;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--gray-200);
+  animation: slideInUp 0.8s ease-out 1.2s both;
+}
+
+.affiliate-commission-guide h3 {
+  font-size: var(--font-size-2xl);
+  margin-bottom: 2rem;
+  color: var(--gray-800);
+  text-align: center;
+}
+
+.affiliate-commission-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.affiliate-step {
+  text-align: center;
+  padding: 2rem 1rem;
+  background: var(--gray-50);
+  border-radius: 16px;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+}
+
+.affiliate-step:hover {
+  border-color: var(--primary-color);
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-md);
+}
+
+.affiliate-step-number {
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  color: var(--white);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  margin: 0 auto 1rem;
+  box-shadow: var(--shadow-md);
+}
+
+.affiliate-step-content h4 {
+  font-size: var(--font-size-lg);
+  margin-bottom: 0.5rem;
+  color: var(--gray-800);
+}
+
+.affiliate-step-content p {
+  color: var(--gray-600);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.affiliate-commission-note {
+  background: var(--gray-50);
+  padding: 1.5rem;
+  border-radius: 12px;
+  border-left: 4px solid var(--info);
+}
+
+.affiliate-commission-note p {
+  margin: 0;
+  color: var(--gray-700);
+  line-height: 1.6;
+}
+
+/* Button Styles */
+
+
+
+
+
+/* Loading States */
+.affiliate-loading-dashboard {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: var(--white);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+}
+
+.affiliate-loading-spinner {
+  border: 4px solid var(--gray-200);
+  border-top: 4px solid var(--primary-color);
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 1.5rem;
+}
+
+.affiliate-spinning {
+  animation: spin 1s linear infinite;
+}
+
+.affiliate-not-affiliate {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: var(--white);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.affiliate-not-affiliate svg {
+  margin-bottom: 1.5rem;
+  color: var(--primary-color);
+}
+
+.affiliate-not-affiliate h2 {
+  font-size: var(--font-size-2xl);
+  margin-bottom: 1rem;
+  color: var(--gray-800);
+}
+
+.affiliate-not-affiliate p {
+  color: var(--gray-600);
+  margin-bottom: 2rem;
+  line-height: 1.6;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes titleGlow {
+  from {
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  }
+  to {
+    text-shadow: 0 2px 20px rgba(255, 255, 255, 0.4), 0 4px 30px rgba(255, 255, 255, 0.2);
+  }
+}
+
+@keyframes enhancedFloat {
+  0% { 
+    transform: translate(0, 0) rotate(0deg) scale(1);
+    opacity: 0.05;
+  }
+  25% { 
+    transform: translate(-30px, -30px) rotate(90deg) scale(1.1);
+    opacity: 0.08;
+  }
+  50% { 
+    transform: translate(-60px, -60px) rotate(180deg) scale(1.05);
+    opacity: 0.06;
+  }
+  75% { 
+    transform: translate(-30px, -30px) rotate(270deg) scale(1.1);
+    opacity: 0.08;
+  }
+  100% { 
+    transform: translate(0, 0) rotate(360deg) scale(1);
+    opacity: 0.05;
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .affiliate-container {
+    padding: 1.5rem;
+  }
+  
+  .affiliate-dashboard-header {
+    flex-direction: column;
+    gap: 1.5rem;
+    text-align: center;
+  }
+  
+  .affiliate-header-actions {
+    justify-content: center;
+  }
+  
+  .affiliate-code-content {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .affiliate-code-display {
+    min-width: auto;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .affiliate-container {
+    padding: 1rem;
+  }
+  
+  .affiliate-stats-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .affiliate-performance-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .affiliate-table-header,
+  .affiliate-table-row {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  
+  .affiliate-header-cell {
+    display: none;
+  }
+  
+  .affiliate-table-cell {
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  
+  .affiliate-table-cell::before {
+    content: attr(data-label);
+    font-weight: var(--font-weight-semibold);
+    color: var(--gray-600);
+  }
+  
+  .affiliate-help-tips,
+  .affiliate-commission-steps {
+    grid-template-columns: 1fr;
+  }
+  
+  .affiliate-help-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  }
+
+@media (max-width: 480px) {
+  .affiliate-dashboard-header,
+  .affiliate-code-card,
+  .affiliate-performance-overview,
+  .affiliate-time-filter-section,
+  .affiliate-referrals-section,
+  .affiliate-help-section,
+  .affiliate-commission-guide {
+    padding: 1.5rem;
+  }
+  
+  .affiliate-dashboard-header h1 {
+    font-size: var(--font-size-3xl);
+  }
+  
+  .affiliate-performance-indicator {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .affiliate-code-stats {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .affiliate-filter-options {
+    flex-direction: column;
+    width: 100%;
+  }
+  
+ }
+
+
+ /* ===== AFFILIATE DASHBOARD DARK MODE ===== */
+.dark-mode .affiliate-container {
+  background: var(--bg-dark);
+  color: var(--text-white);
+}
+
+.dark-mode {
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-light: #94a3b8;
+  
+  --bg-primary: #0f172a;
+  --bg-secondary: #1e293b;
+  --bg-tertiary: #334155;
+  
+  --border-light: #334155;
+  --border-medium: #475569;
+  --border-dark: #64748b;
+  
+  --gray-50: #1e293b;
+  --gray-100: #334155;
+  --gray-200: #475569;
+  --gray-300: #64748b;
+  --gray-600: #cbd5e1;
+  --gray-700: #e2e8f0;
+  --gray-800: #f1f5f9;
+}
+
+/* Header Section - Dark Mode */
+.dark-mode .affiliate-dashboard-header {
+  background: linear-gradient(135deg, #1e3a8a, #1e40af);
+  color: var(--text-white);
+}
+
+.dark-mode .affiliate-dashboard-header::before {
+  opacity: 0.03;
+}
+
+.dark-mode .affiliate-dashboard-header h1 {
+  background: linear-gradient(45deg, #f1f5f9, #e2e8f0);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.dark-mode .affiliate-dashboard-header p {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Performance Indicators - Dark Mode */
+.dark-mode .affiliate-performance-tier-badge,
+.dark-mode .affiliate-referral-trend {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: var(--text-white);
+  backdrop-filter: blur(10px);
+}
+
+/* Affiliate Code Card - Dark Mode */
+.dark-mode .affiliate-code-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.dark-mode .affiliate-code-card::before {
+  background: linear-gradient(90deg, var(--primary-light), var(--primary-color), #4ade80);
+}
+
+.dark-mode .affiliate-code-info h3 {
+  color: var(--text-primary);
+}
+
+.dark-mode .affiliate-code-info p {
+  color: var(--text-secondary);
+}
+
+.dark-mode .affiliate-commission-note {
+  color: var(--text-light);
+}
+
+.dark-mode .affiliate-code-display {
+  background: var(--bg-primary);
+  border: 2px solid var(--primary-light);
+}
+
+.dark-mode .affiliate-code {
+  color: var(--primary-light);
+}
+
+.dark-mode .affiliate-copy-btn {
+  background: var(--primary-light);
+  color: var(--bg-primary);
+}
+
+.dark-mode .affiliate-copy-btn:hover {
+  background: var(--primary-color);
+  color: var(--text-primary);
+}
+
+.dark-mode .affiliate-copy-btn.affiliate-copied {
+  background: #4ade80;
+  color: var(--bg-primary);
+}
+
+.dark-mode .affiliate-code-stats {
+  border-top: 1px solid var(--border-light);
+}
+
+.dark-mode .affiliate-stat-item {
+  color: var(--text-secondary);
+}
+
+.dark-mode .affiliate-stat-item svg {
+  color: var(--primary-light);
+}
+
+/* Enhanced Stats Grid - Dark Mode */
+.dark-mode .affiliate-stat-card {
+  background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+  border-left: 6px solid var(--primary-light);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.dark-mode .affiliate-stat-card::before {
+  background: linear-gradient(90deg, var(--primary-light), var(--primary-color));
+}
+
+.dark-mode .affiliate-stat-card:hover {
+  background: var(--bg-tertiary);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+}
+
+.dark-mode .affiliate-stat-card.affiliate-primary { border-left-color: var(--primary-light); }
+.dark-mode .affiliate-stat-card.affiliate-success { border-left-color: #4ade80; }
+.dark-mode .affiliate-stat-card.affiliate-warning { border-left-color: #fbbf24; }
+.dark-mode .affiliate-stat-card.affiliate-info { border-left-color: var(--primary-light); }
+.dark-mode .affiliate-stat-card.affiliate-premium { border-left-color: #a78bfa; }
+.dark-mode .affiliate-stat-card.affiliate-secondary { border-left-color: var(--text-secondary); }
+
+.dark-mode .affiliate-stat-info h3 {
+  background: linear-gradient(135deg, var(--text-primary), var(--text-secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.dark-mode .affiliate-stat-info p {
+  color: var(--text-secondary);
+}
+
+.dark-mode .affiliate-stat-subtext {
+  color: var(--text-light);
+}
+
+/* Performance Overview - Dark Mode */
+.dark-mode .affiliate-performance-overview {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.dark-mode .affiliate-performance-overview h3 {
+  color: var(--text-primary);
+}
+
+.dark-mode .affiliate-performance-card {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+}
+
+.dark-mode .affiliate-performance-card:hover {
+  background: var(--bg-tertiary);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+}
+
+.dark-mode .affiliate-performance-title {
+  color: var(--text-primary);
+  border-bottom: 2px solid var(--primary-light);
+}
+
+.dark-mode .affiliate-performance-item {
+  background: var(--bg-secondary);
+}
+
+.dark-mode .affiliate-performance-item:hover {
+  background: var(--bg-tertiary);
+}
+
+.dark-mode .affiliate-label {
+  color: var(--text-secondary);
+}
+
+.dark-mode .affiliate-value {
+  color: var(--text-primary);
+}
+
+.dark-mode .affiliate-value.affiliate-success { color: #4ade80; }
+.dark-mode .affiliate-value.affiliate-warning { color: #fbbf24; }
+.dark-mode .affiliate-value.affiliate-danger { color: #f87171; }
+.dark-mode .affiliate-value.affiliate-info { color: var(--primary-light); }
+
+.dark-mode .affiliate-tier-gold { color: #fbbf24; }
+.dark-mode .affiliate-tier-silver { color: #cbd5e1; }
+.dark-mode .affiliate-tier-bronze { color: #f97316; }
+.dark-mode .affiliate-tier-blue { color: var(--primary-light); }
+
+/* Time Filter Section - Dark Mode */
+.dark-mode .affiliate-time-filter-section {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.dark-mode .affiliate-section-header h3 {
+  color: var(--text-primary);
+}
+
+.dark-mode .affiliate-filter-info {
+  color: var(--text-secondary);
+}
+
+.dark-mode .affiliate-filter-btn {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-medium);
+  color: var(--text-secondary);
+}
+
+.dark-mode .affiliate-filter-btn:hover {
+  border-color: var(--primary-light);
+  color: var(--primary-light);
+}
+
+.dark-mode .affiliate-filter-btn.affiliate-active {
+  background: var(--primary-light);
+  color: var(--bg-primary);
+  border-color: var(--primary-light);
+}
+
+/* Referrals Section - Dark Mode */
+.dark-mode .affiliate-referrals-section {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.dark-mode .affiliate-no-referrals {
+  color: var(--text-secondary);
+}
+
+.dark-mode .affiliate-no-referrals svg {
+  color: var(--border-dark);
+}
+
+.dark-mode .affiliate-no-referrals h3 {
+  color: var(--text-primary);
+}
+
+/* Referrals Table - Dark Mode */
+.dark-mode .affiliate-referrals-table-container {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+.dark-mode .affiliate-table-header {
+  background: var(--bg-primary);
+  border-bottom: 1px solid var(--border-light);
+  color: var(--text-primary);
+}
+
+.dark-mode .affiliate-table-row {
+  border-bottom: 1px solid var(--border-light);
+}
+
+.dark-mode .affiliate-table-row:hover {
+  background: var(--bg-tertiary);
+}
+
+.dark-mode .affiliate-customer-name {
+  color: var(--text-primary);
+}
+
+.dark-mode .affiliate-customer-email {
+  color: var(--text-secondary);
+}
+
+.dark-mode .affiliate-order-amount {
+  color: var(--text-primary);
+}
+
+.dark-mode .affiliate-commission-amount {
+  color: #4ade80;
+}
+
+.dark-mode .affiliate-commission-percentage {
+  color: var(--text-light);
+}
+
+.dark-mode .affiliate-referral-date {
+  color: var(--text-secondary);
+}
+
+/* Status Badges - Dark Mode */
+.dark-mode .affiliate-status-badge.orange {
+  background: rgba(251, 191, 36, 0.2);
+  color: #fbbf24;
+}
+
+.dark-mode .affiliate-status-badge.blue {
+  background: rgba(59, 130, 246, 0.2);
+  color: var(--primary-light);
+}
+
+.dark-mode .affiliate-status-badge.green {
+  background: rgba(34, 197, 94, 0.2);
+  color: #4ade80;
+}
+
+.dark-mode .affiliate-status-badge.red {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+}
+
+.dark-mode .affiliate-status-badge.gray {
+  background: rgba(156, 163, 175, 0.2);
+  color: var(--text-secondary);
+}
+
+/* Help Section - Dark Mode */
+.dark-mode .affiliate-help-section {
+  background: linear-gradient(135deg, #1e3a8a, #1e40af);
+  color: var(--text-white);
+}
+
+.dark-mode .affiliate-help-section::before {
+  opacity: 0.05;
+}
+
+.dark-mode .affiliate-help-section h3 {
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.dark-mode .affiliate-tip-card {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.dark-mode .affiliate-tip-card:hover {
+  background: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.dark-mode .affiliate-tip-card svg {
+  color: #fbbf24;
+}
+
+.dark-mode .affiliate-tip-content h4 {
+  color: var(--text-white);
+}
+
+.dark-mode .affiliate-tip-content p {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.dark-mode .affiliate-progress-bar {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.dark-mode .affiliate-progress-fill {
+  background: linear-gradient(90deg, #fbbf24, #4ade80);
+}
+
+.dark-mode .affiliate-progress-text {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* Commission Guide - Dark Mode */
+.dark-mode .affiliate-commission-guide {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.dark-mode .affiliate-commission-guide h3 {
+  color: var(--text-primary);
+}
+
+.dark-mode .affiliate-step {
+  background: var(--bg-primary);
+  border: 2px solid transparent;
+}
+
+.dark-mode .affiliate-step:hover {
+  border-color: var(--primary-light);
+  background: var(--bg-tertiary);
+}
+
+.dark-mode .affiliate-step-number {
+  background: linear-gradient(135deg, var(--primary-light), var(--primary-color));
+  box-shadow: 0 4px 15px rgba(96, 165, 250, 0.3);
+}
+
+.dark-mode .affiliate-step-content h4 {
+  color: var(--text-primary);
+}
+
+.dark-mode .affiliate-step-content p {
+  color: var(--text-secondary);
+}
+
+.dark-mode .affiliate-commission-note {
+  background: var(--bg-primary);
+  border-left: 4px solid var(--primary-light);
+}
+
+.dark-mode .affiliate-commission-note p {
+  color: var(--text-secondary);
+}
+
+/* Button Styles - Dark Mode */
+.dark-mode .affiliate-btn {
+  background: var(--primary-light);
+  color: var(--bg-primary);
+  border: 2px solid var(--primary-light);
+}
+
+.dark-mode .affiliate-btn:hover {
+  background: var(--primary-color);
+  color: var(--text-primary);
+  border-color: var(--primary-color);
+}
+
+.dark-mode .affiliate-btn-secondary {
+  background: transparent;
+  color: var(--primary-light);
+  border: 2px solid var(--primary-light);
+}
+
+.dark-mode .affiliate-btn-secondary:hover {
+  background: var(--primary-light);
+  color: var(--bg-primary);
+}
+
+/* Loading States - Dark Mode */
+.dark-mode .affiliate-loading-dashboard {
+  background: var(--bg-secondary);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.dark-mode .affiliate-loading-spinner {
+  border: 4px solid var(--border-light);
+  border-top: 4px solid var(--primary-light);
+}
+
+/* Not Affiliate Section - Dark Mode */
+.dark-mode .affiliate-not-affiliate {
+  background: var(--bg-secondary);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.dark-mode .affiliate-not-affiliate svg {
+  color: var(--primary-light);
+}
+
+.dark-mode .affiliate-not-affiliate h2 {
+  color: var(--text-primary);
+}
+
+.dark-mode .affiliate-not-affiliate p {
+  color: var(--text-secondary);
+}
+
+/* Focus States - Dark Mode */
+.dark-mode .affiliate-filter-btn:focus,
+.dark-mode .affiliate-copy-btn:focus,
+.dark-mode .affiliate-btn:focus,
+.dark-mode .affiliate-btn-secondary:focus {
+  outline: 2px solid var(--primary-light);
+  outline-offset: 2px;
+}
+
+/* High Contrast Mode Support - Dark Mode */
+@media (prefers-contrast: high) {
+  .dark-mode {
+    --border-light: #ffffff;
+    --text-secondary: #ffffff;
+    --bg-secondary: #000000;
+    --bg-tertiary: #1a1a1a;
+  }
+  
+  .dark-mode .affiliate-code-card,
+  .dark-mode .affiliate-stat-card,
+  .dark-mode .affiliate-performance-overview,
+  .dark-mode .affiliate-referrals-section {
+    border: 2px solid var(--border-light);
+  }
+}
+
+/* Reduced Motion Support - Dark Mode */
+@media (prefers-reduced-motion: reduce) {
+  .dark-mode .affiliate-dashboard-header::before,
+  .dark-mode .affiliate-help-section::before,
+  .dark-mode .affiliate-code-card::before,
+  .dark-mode .affiliate-stat-card::before {
+    animation: none;
+  }
+  
+  .dark-mode .affiliate-stat-card:hover,
+  .dark-mode .affiliate-performance-card:hover,
+  .dark-mode .affiliate-tip-card:hover,
+  .dark-mode .affiliate-step:hover {
+    transform: none;
+  }
+}
+
+/* Mobile Responsive - Dark Mode */
+@media (max-width: 768px) {
+  .dark-mode .affiliate-container {
+    background: var(--bg-dark);
+  }
+  
+  .dark-mode .affiliate-table-cell::before {
+    color: var(--text-secondary);
+  }
+}
+
+/* Smooth transitions for dark mode toggle */
+.affiliate-container,
+.affiliate-dashboard-header,
+.affiliate-code-card,
+.affiliate-stat-card,
+.affiliate-performance-overview,
+.affiliate-time-filter-section,
+.affiliate-referrals-section,
+.affiliate-help-section,
+.affiliate-commission-guide,
+.affiliate-performance-card,
+.affiliate-tip-card,
+.affiliate-step,
+.affiliate-filter-btn,
+.affiliate-copy-btn {
+  transition: background-color 0.3s ease, 
+              border-color 0.3s ease, 
+              color 0.3s ease,
+              box-shadow 0.3s ease;
+}
+
+/* Enhanced contrast for important elements */
+.dark-mode .affiliate-dashboard-header h1,
+.dark-mode .affiliate-code,
+.dark-mode .affiliate-stat-info h3,
+.dark-mode .affiliate-performance-title,
+.dark-mode .affiliate-step-content h4 {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Loading states for dark mode */
+.dark-mode .affiliate-spinning {
+  animation: spin 1s linear infinite;
+}
+
+/* Print Styles - Dark Mode */
+@media print {
+  .dark-mode .affiliate-container {
+    background: white !important;
+    color: black !important;
+  }
+  
+  .dark-mode .affiliate-code-card,
+  .dark-mode .affiliate-stat-card,
+  .dark-mode .affiliate-performance-overview,
+  .dark-mode .affiliate-referrals-section {
+    background: white !important;
+    color: black !important;
+    border: 1px solid #ccc !important;
+    box-shadow: none !important;
+  }
+  
+  .dark-mode .affiliate-dashboard-header {
+    background: #f8f9fa !important;
+    color: black !important;
+  }
+}

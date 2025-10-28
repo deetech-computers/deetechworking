@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../config/supabase';
-import { ArrowLeft, ShoppingCart, ChevronLeft, ChevronRight, ZoomIn, Copy, Check, Share2, Heart } from 'lucide-react';
+import { ArrowLeft, ShoppingCart, ChevronLeft, ChevronRight, ZoomIn, Copy, Check, Share2, Heart, Star, Truck, Shield, RotateCcw, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import '../App.css';
+import '../styles/productdetail.css';
 
 // Toast Notification Component
 const ToastNotification = ({ message, type = 'success', onClose }) => {
@@ -26,10 +28,23 @@ const ToastNotification = ({ message, type = 'success', onClose }) => {
   );
 };
 
-// Image Gallery Component (unchanged)
-const ImageGallery = ({ images }) => {
+// Enhanced Image Gallery Component - UPDATED WITH CONTAINED ZOOM
+const ImageGallery = ({ images, isFeatured }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
+  const [touchStart, setTouchStart] = useState(null);
+
+  useEffect(() => {
+    if (isZoomed) {
+      document.body.classList.add('zoom-open');
+    } else {
+      document.body.classList.remove('zoom-open');
+    }
+
+    return () => {
+      document.body.classList.remove('zoom-open');
+    };
+  }, [isZoomed]);
 
   const nextImage = () => {
     setCurrentIndex((prevIndex) => 
@@ -47,13 +62,72 @@ const ImageGallery = ({ images }) => {
     setCurrentIndex(index);
   };
 
+  // Touch handlers for mobile swipe
+  const handleTouchStart = (e) => {
+    setTouchStart(e.touches[0].clientX);
+  };
+
+  const handleTouchEnd = (e) => {
+    if (!touchStart) return;
+    
+    const touchEnd = e.changedTouches[0].clientX;
+    const diff = touchStart - touchEnd;
+    
+    if (Math.abs(diff) > 50) { // Minimum swipe distance
+      if (diff > 0) {
+        nextImage(); // Swipe left
+      } else {
+        prevImage(); // Swipe right
+      }
+    }
+    
+    setTouchStart(null);
+  };
+
+  const toggleZoom = (e) => {
+    if (e) {
+      e.stopPropagation();
+    }
+    setIsZoomed(!isZoomed);
+  };
+
+  const closeZoom = () => {
+    setIsZoomed(false);
+  };
+
+  // Close zoom when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (isZoomed && !e.target.closest('.main-image-container')) {
+        closeZoom();
+      }
+    };
+
+    const handleEscape = (e) => {
+      if (e.key === 'Escape' && isZoomed) {
+        closeZoom();
+      }
+    };
+
+    document.addEventListener('click', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+
+    return () => {
+      document.removeEventListener('click', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [isZoomed]);
+
   if (!images || images.length === 0) {
     return (
       <div className="image-gallery">
         <div className="main-image-container">
+          {isFeatured && (
+            <span className="featured-badge">Featured</span>
+          )}
           <img 
             src="/api/placeholder/500/400" 
-            alt="No image available"
+            alt=""
             className="main-product-image"
           />
         </div>
@@ -63,24 +137,30 @@ const ImageGallery = ({ images }) => {
 
   return (
     <div className="image-gallery">
-      {/* Main Image */}
-      <div className="main-image-container">
+      {/* Main Image Container */}
+      <div className={`main-image-container ${isZoomed ? 'zoomed' : ''}`}>
+        {/* FEATURED BADGE ADDED HERE */}
+        {isFeatured && (
+          <span className="featured-badge">Featured</span>
+        )}
+        
         <div className="image-nav-buttons">
           {images.length > 1 && (
             <>
-              <button onClick={prevImage} className="nav-btn prev-btn">
+              <button onClick={prevImage} className="nav-btn prev-btn" aria-label="Previous image">
                 <ChevronLeft size={24} />
               </button>
-              <button onClick={nextImage} className="nav-btn next-btn">
+              <button onClick={nextImage} className="nav-btn next-btn" aria-label="Next image">
                 <ChevronRight size={24} />
               </button>
             </>
           )}
           <button 
-            onClick={() => setIsZoomed(!isZoomed)}
-            className="zoom-btn"
+            onClick={toggleZoom}
+            className={`zoom-btn ${isZoomed ? 'zoomed' : ''}`}
+            aria-label={isZoomed ? "Zoom out" : "Zoom in"}
           >
-            <ZoomIn size={20} />
+            {isZoomed ? <X size={20} /> : <ZoomIn size={20} />}
           </button>
         </div>
         
@@ -88,7 +168,14 @@ const ImageGallery = ({ images }) => {
           src={images[currentIndex]} 
           alt={`Product view ${currentIndex + 1}`}
           className={`main-product-image ${isZoomed ? 'zoomed' : ''}`}
-          onClick={() => setIsZoomed(!isZoomed)}
+          onClick={toggleZoom}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          style={{ 
+            maxWidth: '100%', 
+            maxHeight: '100%',
+            objectFit: 'contain'
+          }}
         />
         
         {images.length > 1 && (
@@ -117,47 +204,56 @@ const ImageGallery = ({ images }) => {
         </div>
       )}
 
-      {/* Zoom Modal */}
+      {/* Zoom Overlay */}
       {isZoomed && (
-        <div className="zoom-modal" onClick={() => setIsZoomed(false)}>
-          <div className="zoom-content">
-            <img 
-              src={images[currentIndex]} 
-              alt={`Zoomed product view ${currentIndex + 1}`}
-              className="zoomed-image"
-            />
-            <div className="zoom-controls">
-              {images.length > 1 && (
-                <>
-                  <button onClick={prevImage} className="zoom-nav-btn">
-                    <ChevronLeft size={32} />
-                  </button>
-                  <button onClick={nextImage} className="zoom-nav-btn">
-                    <ChevronRight size={32} />
-                  </button>
-                </>
-              )}
-              <div className="zoom-counter">
-                {currentIndex + 1} / {images.length}
-              </div>
-            </div>
-          </div>
-        </div>
+        <div className="zoom-overlay active" onClick={closeZoom}></div>
       )}
     </div>
   );
 };
 
+// Product Features Component
+const ProductFeatures = () => (
+  <div className="product-features">
+    <div className="feature-item">
+      <Truck size={20} />
+      <div className="feature-text">
+        <strong>Free Shipping</strong>
+        <span>Accra &amp; Kumasi</span>
+      </div>
+    </div>
+    <div className="feature-item">
+      <Shield size={20} />
+      <div className="feature-text">
+        <strong>1 Year Warranty</strong>
+        <span>Quality Guaranteed</span>
+      </div>
+    </div>
+    <div className="feature-item">
+      <RotateCcw size={20} />
+      <div className="feature-text">
+        <strong>7-Day Returns</strong>
+        <span>Easy Returns</span>
+      </div>
+    </div>
+    <div className="feature-item">
+      <Star size={20} />
+      <div className="feature-text">
+        <strong>Premium Support</strong>
+        <span>24/7 Help Center</span>
+      </div>
+    </div>
+  </div>
+);
+
 // Safe clipboard utility with fallbacks
 const safeCopyToClipboard = async (text) => {
   try {
-    // Method 1: Modern clipboard API
     if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(text);
       return true;
     }
     
-    // Method 2: Legacy execCommand method
     const textArea = document.createElement('textarea');
     textArea.value = text;
     textArea.style.position = 'fixed';
@@ -174,19 +270,15 @@ const safeCopyToClipboard = async (text) => {
       return true;
     }
     
-    // Method 3: Fallback - show text for manual copy
     throw new Error('Clipboard not available');
     
   } catch (error) {
-    console.warn('Clipboard copy failed:', error);
-    
-    // Method 4: Show text in prompt for manual copy
     const copyPrompt = window.prompt(
       'Copy to clipboard: Ctrl+C, Enter', 
       text
     );
     
-    return !!copyPrompt; // Return true if user pressed OK
+    return !!copyPrompt;
   }
 };
 
@@ -204,15 +296,14 @@ const ProductDetail = () => {
   const [isSharing, setIsSharing] = useState(false);
   const [wishlist, setWishlist] = useState([]);
   const [wishlistLoading, setWishlistLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState('description');
 
-  // Get user from auth context
   const { user } = useAuth();
 
   useEffect(() => {
     if (id) {
       loadProduct();
       loadAffiliateCode();
-      // Only load wishlist if user is logged in
       if (user) {
         loadWishlist();
       }
@@ -230,7 +321,6 @@ const ProductDetail = () => {
       if (error) throw error;
       setProduct(data);
 
-      // Process images - support both single image_url and multiple images array
       const images = [];
       if (data.image_url) {
         images.push(data.image_url);
@@ -240,7 +330,6 @@ const ProductDetail = () => {
       }
       setProductImages(images);
 
-      // Load related products
       if (data?.category) {
         const { data: related } = await supabase
           .from('products')
@@ -252,7 +341,6 @@ const ProductDetail = () => {
         setRelatedProducts(related || []);
       }
 
-      // Increment view count
       await supabase
         .from('products')
         .update({ view_count: (data.view_count || 0) + 1 })
@@ -271,7 +359,6 @@ const ProductDetail = () => {
 
   const loadAffiliateCode = async () => {
     try {
-      // Check if user is logged in and has affiliate code
       if (user) {
         const { data: affiliate, error } = await supabase
           .from('affiliates')
@@ -291,12 +378,9 @@ const ProductDetail = () => {
   const loadWishlist = async () => {
     try {
       if (!user) {
-        console.log('No user logged in, setting empty wishlist');
         setWishlist([]);
         return;
       }
-
-      console.log('Loading wishlist for user:', user.id);
 
       const { data, error } = await supabase
         .from('wishlist')
@@ -305,20 +389,7 @@ const ProductDetail = () => {
         .limit(1000);
 
       if (error) {
-        console.error('Wishlist query error:', {
-          code: error.code,
-          message: error.message,
-          details: error.details,
-          hint: error.hint,
-          status: error.status
-        });
-        
-        if (error.status === 406) {
-          console.log('406 error detected, trying alternative approach...');
-          await tryAlternativeWishlistLoad(user.id);
-          return;
-        }
-        
+        console.error('Wishlist error:', error);
         setWishlist([]);
         return;
       }
@@ -327,37 +398,9 @@ const ProductDetail = () => {
         typeof item.product_id === 'string' ? parseInt(item.product_id) : item.product_id
       ) || [];
       
-      console.log('Successfully loaded wishlist items:', wishlistIds.length);
       setWishlist(wishlistIds);
     } catch (error) {
-      console.error('Unexpected error in loadWishlist:', error);
-      setWishlist([]);
-    }
-  };
-
-  const tryAlternativeWishlistLoad = async (userId) => {
-    try {
-      console.log('Trying alternative wishlist load method...');
-      
-      const { data, error } = await supabase
-        .from('wishlist')
-        .select('*')
-        .eq('user_id', userId);
-      
-      if (error) {
-        console.error('Alternative method also failed:', error);
-        setWishlist([]);
-        return;
-      }
-      
-      const wishlistIds = data?.map(item => 
-        typeof item.product_id === 'string' ? parseInt(item.product_id) : item.product_id
-      ) || [];
-      
-      console.log('Alternative method succeeded, loaded:', wishlistIds.length);
-      setWishlist(wishlistIds);
-    } catch (altError) {
-      console.error('Alternative method error:', altError);
+      console.error('Wishlist error:', error);
       setWishlist([]);
     }
   };
@@ -376,8 +419,6 @@ const ProductDetail = () => {
       const productId = typeof product.id === 'string' ? parseInt(product.id) : product.id;
       const isCurrentlyInWishlist = isInWishlist();
 
-      console.log(`Toggling wishlist: product ${productId}, currently in wishlist: ${isCurrentlyInWishlist}`);
-
       if (isCurrentlyInWishlist) {
         const { error } = await supabase
           .from('wishlist')
@@ -385,14 +426,7 @@ const ProductDetail = () => {
           .eq('user_id', user.id)
           .eq('product_id', productId);
 
-        if (error) {
-          console.error('Delete error:', error);
-          if (error.code === 'PGRST116') {
-            console.log('Item not found in wishlist during delete, updating local state only');
-          } else {
-            throw error;
-          }
-        }
+        if (error && error.code !== 'PGRST116') throw error;
         
         setWishlist(prev => prev.filter(id => id !== productId));
         showToast('Removed from wishlist', 'success');
@@ -402,36 +436,16 @@ const ProductDetail = () => {
           .insert({
             user_id: user.id,
             product_id: productId
-          })
-          .select();
+          });
 
-        if (error) {
-          if (error.code === '23505') {
-            console.log('Item already in wishlist, updating local state');
-          } else {
-            throw error;
-          }
-        }
+        if (error && error.code !== '23505') throw error;
         
         setWishlist(prev => [...prev, productId]);
         showToast('Added to wishlist!', 'success');
       }
     } catch (error) {
-      console.error('Error in toggleWishlist:', {
-        code: error.code,
-        message: error.message,
-        details: error.details
-      });
-      
-      if (error.code === '42501') {
-        showToast('Permission denied. Please check if you are logged in.', 'error');
-      } else if (error.status === 406) {
-        showToast('Wishlist service temporarily unavailable. Please try again later.', 'error');
-      } else if (error.code === '23505') {
-        showToast('Item is already in your wishlist', 'info');
-      } else {
-        showToast('Error updating wishlist. Please try again.', 'error');
-      }
+      console.error('Wishlist error:', error);
+      showToast('Error updating wishlist. Please try again.', 'error');
     } finally {
       setWishlistLoading(false);
     }
@@ -495,7 +509,6 @@ const ProductDetail = () => {
     window.dispatchEvent(new Event('storage'));
   };
 
-  // FIXED: Copy product link with safe clipboard
   const copyProductLink = async () => {
     if (!product) return;
     
@@ -534,7 +547,6 @@ const ProductDetail = () => {
     }
   };
 
-  // FIXED: Share product with safe clipboard
   const shareProduct = async () => {
     if (!product) return;
     
@@ -551,7 +563,6 @@ const ProductDetail = () => {
       shareText += `\n\nUse my code "${affiliateCode}" at checkout for great deals! 🚀`;
     }
 
-    // Check if Web Share API is available
     if (navigator.share) {
       try {
         await navigator.share({
@@ -563,7 +574,6 @@ const ProductDetail = () => {
         setIsSharing(false);
       } catch (error) {
         if (error.name !== 'AbortError') {
-          // Fallback to clipboard
           const success = await safeCopyToClipboard(shareText);
           if (success) {
             showToast(
@@ -579,7 +589,6 @@ const ProductDetail = () => {
         setIsSharing(false);
       }
     } else {
-      // Fallback to clipboard
       const success = await safeCopyToClipboard(shareText);
       if (success) {
         showToast(
@@ -644,13 +653,24 @@ const ProductDetail = () => {
         />
       )}
       
-      <nav className="breadcrumb">
-        <Link to="/" className="breadcrumb-link">Home</Link>
-        <span className="breadcrumb-separator">/</span>
-        <Link to="/products" className="breadcrumb-link">Products</Link>
-        <span className="breadcrumb-separator">/</span>
-        <span className="breadcrumb-current">{product.name}</span>
-      </nav>
+      {/* Fixed Enhanced Breadcrumb */}
+    {/* Fixed Enhanced Breadcrumb - PROPER BACK TO PRODUCTS */}
+<nav className="breadcrumb">
+  <button 
+    onClick={() => navigate('/products')} 
+    className="breadcrumb-back-btn"
+  >
+    <ArrowLeft size={18} />
+    <span>Back to Products</span>
+  </button>
+  <div className="breadcrumb-links">
+    <Link to="/" className="breadcrumb-link">Home</Link>
+    <span className="breadcrumb-separator">/</span>
+    <Link to="/products" className="breadcrumb-link">Products</Link>
+    <span className="breadcrumb-separator">/</span>
+    <span className="breadcrumb-current">{product.name}</span>
+  </div>
+</nav>
 
       {affiliateCode && (
         <div className="affiliate-notice">
@@ -666,7 +686,11 @@ const ProductDetail = () => {
 
       <div className="product-detail">
         <div className="product-images">
-          <ImageGallery images={productImages} />
+          {/* PASS ISFEATURED PROP TO IMAGE GALLERY */}
+          <ImageGallery images={productImages} isFeatured={product?.featured} />
+          
+          {/* Product Features */}
+          <ProductFeatures />
           
           {affiliateCode && (
             <div className="affiliate-share-section">
@@ -713,83 +737,221 @@ const ProductDetail = () => {
 
         <div className="product-info-detail">
           <div className="product-header">
-            <h1>{product.name}</h1>
+            <div className="title-section">
+              <h1>{product.name}</h1>
+              {/* REMOVED FEATURED BADGE FROM HERE */}
+            </div>
             {user && (
               <button
                 className={`wishlist-btn-detail ${isInWishlist() ? 'in-wishlist' : ''} ${wishlistLoading ? 'loading' : ''}`}
                 onClick={toggleWishlist}
                 disabled={wishlistLoading}
                 title={isInWishlist() ? 'Remove from wishlist' : 'Add to wishlist'}
+                aria-label={isInWishlist() ? 'Remove from wishlist' : 'Add to wishlist'}
               >
-                <Heart size={24} fill={isInWishlist() ? 'currentColor' : 'none'} />
-                {wishlistLoading && <div className="wishlist-spinner"></div>}
+                <div className="wishlist-icon-container">
+                  <Heart 
+                    size={22} 
+                    fill={isInWishlist() ? 'currentColor' : 'none'} 
+                    className="wishlist-icon"
+                  />
+                  {wishlistLoading && (
+                    <div className="wishlist-loading-spinner">
+                      <div className="spinner"></div>
+                    </div>
+                  )}
+                </div>
               </button>
             )}
           </div>
           
-          <p className="product-category">Category: {product.category}</p>
-          <p className="product-description">{product.description}</p>
-          
-          <div className="product-specs-detail">
-            <h3>Specifications</h3>
-            {product.specifications ? (
-              <div className="specs-list">
-                {product.specifications.split(',').map((spec, index) => (
-                  <div key={index} className="spec-item">
-                    <span>{spec.trim()}</span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p>No specifications available.</p>
-            )}
+          <div className="product-meta">
+            <span className="product-category">{product.category}</span>
+            <span className="product-views">{product.view_count || 0} views</span>
           </div>
           
           <div className="price-section">
             <p className="price-detail">GH₵ {parseFloat(product.price).toLocaleString()}</p>
             
-            <div className="stock-info">
-              {product.stock_quantity > 0 ? (
-                <span className="in-stock">In Stock ({product.stock_quantity} available)</span>
-              ) : (
-                <span className="out-of-stock">Out of Stock</span>
-              )}
-            </div>
-            
-            <div className="quantity-selector">
-              <label>Quantity:</label>
-              <div className="quantity-controls">
-                <button onClick={decreaseQuantity} className="quantity-btn">-</button>
-                <input 
-                  type="number" 
-                  value={quantity}
-                  onChange={(e) => setQuantity(parseInt(e.target.value) || 1)}
-                  min="1"
-                  max={product.stock_quantity}
-                  className="quantity-input"
-                />
-                <button onClick={increaseQuantity} className="quantity-btn">+</button>
-              </div>
-            </div>
-            
-            <div className="product-actions">
+            <div className="productdetail-stock-info">
+  {product.stock_quantity > 0 ? (
+    <span className="productdetail-stock-in">
+      <div className="productdetail-stock-indicator"></div>
+      In Stock ({product.stock_quantity} available)
+    </span>
+  ) : (
+    <span className="productdetail-stock-out">
+      <div className="productdetail-stock-indicator productdetail-stock-indicator-out"></div>
+      Out of Stock
+    </span>
+  )}
+</div>
+          </div>
+
+  {/* Quick Actions - Mobile First */}
+<div className="productdetail-quick-actions-mobile">
+  <div className="productdetail-quantity-selector">
+    <label className="productdetail-quantity-label">Quantity:</label>
+    <div className="productdetail-quantity-controls">
+      <button 
+        onClick={decreaseQuantity} 
+        className="productdetail-quantity-btn"
+        disabled={quantity <= 1}
+      >
+        −
+      </button>
+      <input 
+        type="number" 
+        value={quantity}
+        onChange={(e) => setQuantity(parseInt(e.target.value) || 1)}
+        min="1"
+        max={product.stock_quantity}
+        className="productdetail-quantity-input"
+      />
+      <button 
+        onClick={increaseQuantity} 
+        className="productdetail-quantity-btn"
+        disabled={quantity >= product.stock_quantity}
+      >
+        +
+      </button>
+    </div>
+  </div>
+  
+  <button 
+    onClick={addToCart} 
+    className="productdetail-add-to-cart-btn"
+    disabled={product.stock_quantity === 0}
+  >
+    <ShoppingCart size={20} />
+    {product.stock_quantity === 0 ? 'Out of Stock' : `Add to Cart - GH₵ ${(parseFloat(product.price) * quantity).toLocaleString()}`}
+  </button>
+</div>
+
+
+
+          {/* Tabbed Content */}
+          <div className="product-tabs">
+            <div className="tab-headers">
               <button 
-                onClick={addToCart} 
-                className="btn btn-large"
-                disabled={product.stock_quantity === 0}
+                className={`tab-header ${activeTab === 'description' ? 'active' : ''}`}
+                onClick={() => setActiveTab('description')}
               >
-                <ShoppingCart size={20} />
-                {product.stock_quantity === 0 ? 'Out of Stock' : 'Add to Cart'}
+                Description
+              </button>
+              <button 
+                className={`tab-header ${activeTab === 'specifications' ? 'active' : ''}`}
+                onClick={() => setActiveTab('specifications')}
+              >
+                Specifications
+              </button>
+              <button 
+                className={`tab-header ${activeTab === 'shipping' ? 'active' : ''}`}
+                onClick={() => setActiveTab('shipping')}
+              >
+                Shipping & Returns
               </button>
             </div>
+            
+            <div className="tab-content">
+              {activeTab === 'description' && (
+                <div className="tab-panel">
+                  <p className="product-description">{product.description}</p>
+                </div>
+              )}
+              
+              {activeTab === 'specifications' && (
+                <div className="tab-panel">
+                  <div className="specs-list">
+                    {product.specifications ? (
+                      product.specifications.split(',').map((spec, index) => (
+                        <div key={index} className="spec-item">
+                          <span>{spec.trim()}</span>
+                        </div>
+                      ))
+                    ) : (
+                      <p>No specifications available.</p>
+                    )}
+                  </div>
+                </div>
+              )}
+              
+              {activeTab === 'shipping' && (
+                <div className="tab-panel">
+                  <div className="shipping-info">
+                    <h4>Shipping Information</h4>
+                    <ul>
+                      <li>Free shipping within Accra and Kumasi</li>
+                      <li>2-3 business days delivery</li>
+                      <li>Other regions: GH₵ 50-100</li>
+                      <li>Same-day delivery available for urgent orders</li>
+                    </ul>
+                    
+                    <h4>Return Policy</h4>
+                    <ul>
+                      <li>7-day return policy</li>
+                      <li>Items must be in original condition</li>
+                      <li>Free returns for defective products</li>
+                      <li>Contact support for return requests</li>
+                    </ul>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+
+       {/* Desktop Quick Actions */}
+{/* Desktop Quick Actions */}
+<div className="productdetail-quick-actions-desktop">
+  <div className="productdetail-quantity-selector">
+    <label className="productdetail-quantity-label">Quantity:</label>
+    <div className="productdetail-quantity-controls">
+      <button 
+        onClick={decreaseQuantity} 
+        className="productdetail-quantity-btn"
+        disabled={quantity <= 1}
+      >
+        −
+      </button>
+      <input 
+        type="number" 
+        value={quantity}
+        onChange={(e) => setQuantity(parseInt(e.target.value) || 1)}
+        min="1"
+        max={product.stock_quantity}
+        className="productdetail-quantity-input"
+      />
+      <button 
+        onClick={increaseQuantity} 
+        className="productdetail-quantity-btn"
+        disabled={quantity >= product.stock_quantity}
+      >
+        +
+      </button>
+    </div>
+  </div>
+  
+  <button 
+    onClick={addToCart} 
+    className="productdetail-add-to-cart-btn"
+    disabled={product.stock_quantity === 0}
+  >
+    <ShoppingCart size={20} />
+    {product.stock_quantity === 0 ? 'Out of Stock' : `Add to Cart - GH₵ ${(parseFloat(product.price) * quantity).toLocaleString()}`}
+  </button>
+</div>        </div>
       </div>
       
+     {/* Enhanced Related Products - GRID LAYOUT */}
 {relatedProducts.length > 0 && (
   <section className="related-products">
-    <h2>Related Products</h2>
-    <div className="products-grid">
+    <div className="section-header">
+      <h2>Related Products</h2>
+      <Link to="/products" className="view-all-link">
+        View All Products →
+      </Link>
+    </div>
+    <div className="related-products-grid">
       {relatedProducts.map(relatedProduct => (
         <div key={relatedProduct.id} className="product-card">
           <div className="product-image-container">
@@ -799,6 +961,9 @@ const ProductDetail = () => {
               className="product-image"
               loading="lazy"
             />
+            {relatedProduct.featured && (
+              <span className="featured-badge">Featured</span>
+            )}
           </div>
           <div className="product-info">
             <h3 className="product-title">{relatedProduct.name}</h3>

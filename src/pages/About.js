@@ -1,5 +1,9 @@
 import React from 'react';
 import { Users, Target, Award, Shield, Clock, Heart } from 'lucide-react';
+import '../App.css';
+import '../styles/about.css';
+
+
 
 const About = () => {
   return (

@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { CheckCircle, Package, Truck, Clock, Gift, Share2 } from 'lucide-react';
+import '../App.css';
+import '../styles/thankyou.css';
 
 const ThankYou = () => {
   const location = useLocation();

@@ -1,220 +1,440 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { ShoppingCart, User, Menu, X, Moon, Sun } from 'lucide-react';
+import { ShoppingCart, User, Search, Heart, ChevronDown, Menu, X } from 'lucide-react';
+import DarkModeToggle from '../DarkModeToggle'; // ADDED: Import DarkModeToggle
+import '../../App.css';
+import '../../styles/navbar.css';
 
 const Navbar = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [cartCount, setCartCount] = useState(0);
-  const [darkMode, setDarkMode] = useState(false);
+  const [wishlistCount, setWishlistCount] = useState(0);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isSearchActive, setIsSearchActive] = useState(false);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  
   const { user, signOut, isAdmin } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   
-  // Create refs for the navbar and hamburger menu
-  const navRef = useRef(null);
-  const hamburgerRef = useRef(null);
+  const dropdownRef = useRef(null);
+  const mobileMenuRef = useRef(null);
+  const searchInputRef = useRef(null);
+  const searchOverlayRef = useRef(null);
 
+  // Check if we're on the products page
+  const isProductsPage = location.pathname === '/products';
+
+  // Scroll effect for navbar
   useEffect(() => {
-    // Check for saved theme preference
-    const savedTheme = localStorage.getItem('deetech-theme');
-    if (savedTheme === 'dark') {
-      setDarkMode(true);
-      document.documentElement.classList.add('dark-mode');
-    }
-
-    // Load initial cart count
-    updateCartCount();
-    
-    // Listen for cart updates
-    const handleCartUpdate = () => {
-      updateCartCount();
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
     };
-    
-    window.addEventListener('cartUpdated', handleCartUpdate);
-    window.addEventListener('storage', handleCartUpdate);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Update cart and wishlist counts
+  useEffect(() => {
+    const updateCounts = () => {
+      const cart = JSON.parse(localStorage.getItem('deetech-cart')) || [];
+      const wishlist = JSON.parse(localStorage.getItem('deetech-wishlist')) || [];
+      setCartCount(cart.reduce((total, item) => total + item.quantity, 0));
+      setWishlistCount(wishlist.length);
+    };
+
+    updateCounts();
+    window.addEventListener('storage', updateCounts);
+    window.addEventListener('cartUpdated', updateCounts);
+    window.addEventListener('wishlistUpdated', updateCounts);
     
     return () => {
-      window.removeEventListener('cartUpdated', handleCartUpdate);
-      window.removeEventListener('storage', handleCartUpdate);
+      window.removeEventListener('storage', updateCounts);
+      window.removeEventListener('cartUpdated', updateCounts);
+      window.removeEventListener('wishlistUpdated', updateCounts);
     };
   }, []);
 
-  // Auto-close menu when clicking outside
+  // Close dropdowns when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
-      // Check if click is outside both navbar menu and hamburger button
-      if (
-        isMenuOpen &&
-        navRef.current && 
-        !navRef.current.contains(event.target) &&
-        hamburgerRef.current &&
-        !hamburgerRef.current.contains(event.target)
-      ) {
-        setIsMenuOpen(false);
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsDropdownOpen(false);
+      }
+      if (mobileMenuRef.current && !mobileMenuRef.current.contains(event.target) && 
+          !event.target.closest('.mobile-hamburger')) {
+        setIsMobileMenuOpen(false);
+      }
+      if (isSearchActive && searchOverlayRef.current && 
+          !searchOverlayRef.current.contains(event.target) &&
+          !event.target.closest('.search-toggle') &&
+          !event.target.closest('.mobile-search-icon')) {
+        deactivateSearch();
       }
     };
 
-    // Add event listener when menu is open
-    if (isMenuOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      document.addEventListener('touchstart', handleClickOutside);
-    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [isSearchActive]);
 
-    // Cleanup
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('touchstart', handleClickOutside);
-    };
-  }, [isMenuOpen]);
-
-  // Close menu when route changes
+  // Focus search input when activated
   useEffect(() => {
-    setIsMenuOpen(false);
+    if (isSearchActive && searchInputRef.current) {
+      searchInputRef.current.focus();
+    }
+  }, [isSearchActive]);
+
+  // Close mobile menu on route change
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
   }, [location.pathname]);
 
-  const toggleDarkMode = () => {
-    const newDarkMode = !darkMode;
-    setDarkMode(newDarkMode);
-    
-    if (newDarkMode) {
-      document.documentElement.classList.add('dark-mode');
-      localStorage.setItem('deetech-theme', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark-mode');
-      localStorage.setItem('deetech-theme', 'light');
-    }
-  };
+  // Close search when pressing Escape key
+  useEffect(() => {
+    const handleEscapeKey = (event) => {
+      if (event.key === 'Escape' && isSearchActive) {
+        deactivateSearch();
+      }
+    };
 
-  const updateCartCount = () => {
-    const cart = JSON.parse(localStorage.getItem('deetech-cart')) || [];
-    const count = cart.reduce((total, item) => total + item.quantity, 0);
-    setCartCount(count);
-  };
+    document.addEventListener('keydown', handleEscapeKey);
+    return () => document.removeEventListener('keydown', handleEscapeKey);
+  }, [isSearchActive]);
+
+  // Sync search query with URL when on products page
+  useEffect(() => {
+    if (isProductsPage) {
+      const urlParams = new URLSearchParams(location.search);
+      const searchParam = urlParams.get('search');
+      if (searchParam) {
+        setSearchQuery(searchParam);
+      }
+    }
+  }, [location.search, isProductsPage]);
+
+  // Handle body scroll locking
+  useEffect(() => {
+    if (isSearchActive || isMobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isSearchActive, isMobileMenuOpen]);
 
   const handleSignOut = async () => {
     await signOut();
-    setIsMenuOpen(false);
+    setIsDropdownOpen(false);
   };
 
   const isActive = (path) => location.pathname === path;
 
-  const handleMenuToggle = () => {
-    setIsMenuOpen(!isMenuOpen);
+  const activateSearch = () => {
+    // Don't activate search on products page
+    if (isProductsPage) return;
+    
+    setIsSearchActive(true);
+    setIsDropdownOpen(false);
+    setIsMobileMenuOpen(false);
   };
 
-  const handleLinkClick = () => {
-    setIsMenuOpen(false);
+  const deactivateSearch = () => {
+    setIsSearchActive(false);
+    // Don't clear search query on products page to maintain state
+    if (!isProductsPage) {
+      setSearchQuery('');
+    }
   };
+
+  const handleSearch = (e) => {
+    // Don't handle search on products page
+    if (isProductsPage) return;
+    
+    if ((e.type === 'click' || e.key === 'Enter') && searchQuery.trim()) {
+      // Navigate to products page with search query
+      navigate(`/products?search=${encodeURIComponent(searchQuery.trim())}`);
+      deactivateSearch();
+    }
+  };
+
+  const handleSearchInputChange = (e) => {
+    setSearchQuery(e.target.value);
+  };
+
+  const handleSearchInputKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      handleSearch(e);
+    }
+  };
+
+  const toggleDropdown = () => setIsDropdownOpen(!isDropdownOpen);
+  
+  const toggleMobileMenu = () => {
+    setIsMobileMenuOpen(!isMobileMenuOpen);
+  };
+
+  const navLinks = [
+    { path: '/', label: 'Home' },
+    { path: '/products', label: 'Products' },
+    { path: '/about', label: 'About' },
+    { path: '/support', label: 'Support' },
+    { path: '/affiliates', label: 'Affiliates' }
+  ];
 
   return (
-    <nav className="navbar">
-      <div className="nav-container">
-        <div className="nav-logo">
-          <Link to="/">DEETECH COMPUTERS</Link>
-        </div>
+    <>
+      {/* Main Navigation Bar */}
+      <nav className={`navbar ${isScrolled ? 'scrolled' : ''}`}>
+        <div className="nav-container">
+          {/* Logo */}
+          <div className="nav-logo">
+            <Link to="/" className="logo-link">
+              <img 
+                src="/deetech-logo.png" 
+                alt="DeeTech Computers" 
+                className="logo-image"
+                onError={(e) => {
+                  e.target.style.display = 'none';
+                  e.target.nextSibling.style.display = 'flex';
+                }}
+              />
+              <div className="logo-fallback" style={{display: 'none'}}>
+                <span className="logo-text">DEETECH</span>
+              </div>
+            </Link>
+          </div>
 
-        <ul 
-          ref={navRef}
-          className={`nav-menu ${isMenuOpen ? 'active' : ''}`}
-        >
-          <li className="nav-item">
-            <Link 
-              to="/" 
-              className={`nav-link ${isActive('/') ? 'active' : ''}`}
-              onClick={handleLinkClick}
-            >
-              Home
-            </Link>
-          </li>
-          <li className="nav-item">
-            <Link 
-              to="/products" 
-              className={`nav-link ${isActive('/products') ? 'active' : ''}`}
-              onClick={handleLinkClick}
-            >
-              Products
-            </Link>
-          </li>
-          <li className="nav-item">
-            <Link 
-              to="/cart" 
-              className="nav-link"
-              onClick={handleLinkClick}
-            >
-              <ShoppingCart size={20} />
-              Cart
-              {cartCount > 0 && <span className="cart-count">{cartCount}</span>}
-            </Link>
-          </li>
-          
-          {/* Dark Mode Toggle - Added to far right */}
-          <li className="nav-item dark-mode-toggle">
-            <button 
-              onClick={toggleDarkMode}
-              className="theme-toggle-btn"
-              aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-            >
-              {darkMode ? <Sun size={20} /> : <Moon size={20} />}
-            </button>
-          </li>
-
-          {user ? (
-            <>
-              <li className="nav-item">
+          {/* Desktop Navigation Menu */}
+          <ul className="nav-menu">
+            {navLinks.map((link) => (
+              <li key={link.path} className="nav-item">
                 <Link 
-                  to="/account" 
-                  className={`nav-link ${isActive('/account') ? 'active' : ''}`}
-                  onClick={handleLinkClick}
+                  to={link.path} 
+                  className={`nav-link ${isActive(link.path) ? 'active' : ''}`}
                 >
-                  <User size={20} />
-                  Account
+                  {link.label}
                 </Link>
               </li>
-              {isAdmin() && (
-                <li className="nav-item">
-                  <Link 
-                    to="/admin" 
-                    className={`nav-link ${isActive('/admin') ? 'active' : ''}`}
-                    onClick={handleLinkClick}
-                  >
-                    Admin
-                  </Link>
-                </li>
+            ))}
+          </ul>
+
+          {/* Desktop Icons */}
+          <div className="nav-icons">
+            {/* ADDED: Dark Mode Toggle */}
+            <div className="dark-mode-toggle-wrapper">
+              <DarkModeToggle />
+            </div>
+
+            {/* Search - HIDDEN ON PRODUCTS PAGE (Desktop) */}
+            {!isProductsPage && (
+              <button 
+                className="nav-icon search-toggle desktop-only"
+                onClick={activateSearch}
+                aria-label="Search products"
+              >
+                <Search size={20} />
+              </button>
+            )}
+
+            {/* FIXED: Wishlist link - SIMPLIFIED AND WORKING */}
+            <Link 
+              to={user ? "/account?tab=wishlist" : "/wishlist"}
+              className="nav-icon wishlist-link"
+              onClick={(e) => {
+                // Only prevent default if user is logged in and we're navigating to account
+                if (user) {
+                  e.preventDefault();
+                  navigate('/account?tab=wishlist');
+                }
+                // If not logged in, let the default Link behavior handle /wishlist
+              }}
+              aria-label="Wishlist"
+            >
+              <Heart size={20} />
+              {wishlistCount > 0 && <span className="icon-badge">{wishlistCount}</span>}
+            </Link>
+
+            <Link to="/cart" className="nav-icon cart-link" aria-label="Cart">
+              <ShoppingCart size={20} />
+              {cartCount > 0 && <span className="icon-badge">{cartCount}</span>}
+            </Link>
+
+            {user ? (
+              <div className="user-dropdown" ref={dropdownRef}>
+                <button className="nav-icon user-toggle" onClick={toggleDropdown}>
+                  <User size={20} />
+                </button>
+                {isDropdownOpen && (
+                  <div className="dropdown-menu">
+                    <Link to="/account" className="dropdown-item">My Account</Link>
+                    {isAdmin() && (
+                      <Link to="/admin" className="dropdown-item">Admin Dashboard</Link>
+                    )}
+                    <button onClick={handleSignOut} className="dropdown-item logout">
+                      Logout
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <Link to="/login" className="nav-icon account-link" aria-label="Login">
+                <User size={20} />
+              </Link>
+            )}
+          </div>
+
+          {/* Mobile Icons - Search icon next to hamburger */}
+          <div className="mobile-nav-icons">
+            {/* ADDED: Dark Mode Toggle for Mobile */}
+            <div className="mobile-dark-mode-toggle">
+              <DarkModeToggle />
+            </div>
+
+            {/* Mobile Search Icon - Hidden on products page */}
+            {!isProductsPage && (
+              <button 
+                className="mobile-search-icon"
+                onClick={activateSearch}
+                aria-label="Search products"
+              >
+                <Search size={22} />
+              </button>
+            )}
+            
+            {/* Mobile Hamburger */}
+            <button 
+              className="mobile-hamburger"
+              onClick={toggleMobileMenu}
+              aria-label="Toggle menu"
+            >
+              {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
+        </div>
+
+        {/* Search Overlay - HIDDEN ON PRODUCTS PAGE */}
+        {!isProductsPage && (
+          <div 
+            ref={searchOverlayRef}
+            className={`search-overlay ${isSearchActive ? 'active' : ''}`}
+          >
+            <div className="search-container">
+              <div className="search-input-wrapper">
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  className="search-input"
+                  placeholder="Search all products by name, brand, category..."
+                  value={searchQuery}
+                  onChange={handleSearchInputChange}
+                  onKeyDown={handleSearchInputKeyDown}
+                />
+                <button 
+                  className="search-close"
+                  onClick={deactivateSearch}
+                  aria-label="Close search"
+                >
+                  ×
+                </button>
+              </div>
+              <button 
+                className="search-submit"
+                onClick={handleSearch}
+                disabled={!searchQuery.trim()}
+              >
+                <Search size={20} />
+                <span className="search-text">
+                  Search Products
+                </span>
+              </button>
+            </div>
+          </div>
+        )}
+      </nav>
+
+      {/* Mobile Menu Overlay */}
+      <div className={`mobile-menu-overlay ${isMobileMenuOpen ? 'active' : ''}`}>
+        <div className="mobile-menu-content" ref={mobileMenuRef}>
+          <div className="mobile-menu-header">
+            <div className="mobile-user-section">
+              {user ? (
+                <div className="mobile-user-info">
+                  <User size={20} />
+                  <span>{user.email}</span>
+                </div>
+              ) : (
+                <Link to="/login" className="mobile-login-btn" onClick={toggleMobileMenu}>
+                  Login / Register
+                </Link>
               )}
-              <li className="nav-item">
+            </div>
+          </div>
+
+          <div className="mobile-menu-items">
+            {navLinks.map((link) => (
+              <Link
+                key={link.path}
+                to={link.path}
+                className={`mobile-menu-item ${isActive(link.path) ? 'active' : ''}`}
+                onClick={toggleMobileMenu}
+              >
+                {link.label}
+              </Link>
+            ))}
+            
+            {/* Additional mobile-only links */}
+            <Link to="/cart" className="mobile-menu-item cart" onClick={toggleMobileMenu}>
+              Shopping Cart {cartCount > 0 && `(${cartCount})`}
+            </Link>
+            
+            {/* Mobile wishlist navigation */}
+            <Link 
+              to={user ? "/account?tab=wishlist" : "/wishlist"}
+              className="mobile-menu-item wishlist"
+              onClick={(e) => {
+                if (user) {
+                  e.preventDefault();
+                  navigate('/account?tab=wishlist');
+                  toggleMobileMenu();
+                }
+                // If not logged in, default Link behavior will handle /wishlist
+              }}
+            >
+              Wishlist {wishlistCount > 0 && `(${wishlistCount})`}
+            </Link>
+
+            
+
+            {user && (
+              <>
+                <Link to="/account" className="mobile-menu-item" onClick={toggleMobileMenu}>
+                  My Account
+                </Link>
+                {isAdmin() && (
+                  <Link to="/admin" className="mobile-menu-item" onClick={toggleMobileMenu}>
+                    Admin Dashboard
+                  </Link>
+                )}
                 <button 
                   onClick={() => {
                     handleSignOut();
-                    handleLinkClick();
+                    toggleMobileMenu();
                   }}
-                  className="btn btn-small btn-secondary"
+                  className="mobile-menu-item logout"
                 >
                   Logout
                 </button>
-              </li>
-            </>
-          ) : (
-            <li className="nav-item">
-              <Link 
-                to="/login" 
-                className={`nav-link ${isActive('/login') ? 'active' : ''}`}
-                onClick={handleLinkClick}
-              >
-                Login/Sign Up
-              </Link>
-            </li>
-          )}
-        </ul>
-
-        <div 
-          ref={hamburgerRef}
-          className="hamburger"
-          onClick={handleMenuToggle}
-        >
-          {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+              </>
+            )}
+          </div>
         </div>
       </div>
-    </nav>
+    </>
   );
 };
 

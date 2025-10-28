@@ -1,5 +1,8 @@
 import React from 'react';
 import { RefreshCw, Shield, CheckCircle, X, Clock, Package, MessageCircle, Phone } from 'lucide-react';
+import '../App.css';
+import '../styles/refundpolicy.css';
+
 
 const ReturnRefundPolicy = () => {
   return (

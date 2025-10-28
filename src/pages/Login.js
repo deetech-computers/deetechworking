@@ -1,7 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { Mail, Lock, User, Eye, EyeOff, CheckCircle, XCircle, Phone } from 'lucide-react';
+import { Mail, Lock, User, Phone } from 'lucide-react';
+import Input from '../components/Input';
+import '../App.css';
+import '../styles/login.css';
 
 // Password strength indicator component
 const PasswordStrengthIndicator = ({ password }) => {
@@ -47,25 +50,63 @@ const PasswordStrengthIndicator = ({ password }) => {
   );
 };
 
-// Phone number validation for Ghana numbers - accepts +233 and local formats
+// Email validation function
+const validateEmail = (email) => {
+  if (!email) return { isValid: false, message: 'Email is required' };
+  
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  
+  if (!emailRegex.test(email)) {
+    return { isValid: false, message: 'Please enter a valid email address' };
+  }
+  
+  const disposableDomains = [
+    'tempmail.com', 'guerrillamail.com', 'mailinator.com', '10minutemail.com',
+    'throwaway.com', 'fakeinbox.com', 'yopmail.com', 'trashmail.com',
+    'disposable.com', 'temp-mail.org', 'getairmail.com', 'tmpmail.org'
+  ];
+  
+  const domain = email.split('@')[1].toLowerCase();
+  if (disposableDomains.some(disposable => domain.includes(disposable))) {
+    return { isValid: false, message: 'Please use a permanent email address' };
+  }
+  
+  const commonTypos = {
+    'gmial.com': 'gmail.com',
+    'gmai.com': 'gmail.com',
+    'gmal.com': 'gmail.com',
+    'yaho.com': 'yahoo.com',
+    'yahooo.com': 'yahoo.com',
+    'hotmal.com': 'hotmail.com',
+    'hotmial.com': 'hotmail.com',
+    'outlook.cm': 'outlook.com',
+    'icloud.cm': 'icloud.com'
+  };
+  
+  if (commonTypos[domain]) {
+    return { 
+      isValid: false, 
+      message: `Did you mean ${email.split('@')[0]}@${commonTypos[domain]}?` 
+    };
+  }
+  
+  return { isValid: true, message: 'Valid email address' };
+};
+
+// Phone number validation for Ghana numbers
 const validateGhanaPhoneNumber = (phone) => {
   if (!phone) return { isValid: false, message: 'Phone number is required' };
   
-  // Remove any spaces, dashes, or other characters except +
   const cleanPhone = phone.replace(/[-\s]/g, '');
-  
-  // Check for +233 format and convert to local format for validation
   let phoneToValidate = cleanPhone;
   
   if (cleanPhone.startsWith('+233')) {
-    // Convert +233XXXXXXXXX to 0XXXXXXXXX
     if (cleanPhone.length === 13) {
       phoneToValidate = '0' + cleanPhone.substring(4);
     } else {
       return { isValid: false, message: '+233 number must be 13 digits total (e.g., +233241234567)' };
     }
   } else if (cleanPhone.startsWith('233')) {
-    // Convert 233XXXXXXXXX to 0XXXXXXXXX
     if (cleanPhone.length === 12) {
       phoneToValidate = '0' + cleanPhone.substring(3);
     } else {
@@ -73,16 +114,12 @@ const validateGhanaPhoneNumber = (phone) => {
     }
   }
   
-  // Now validate the local format (0XXXXXXXXX)
-  // Remove any remaining non-digit characters
   const localPhone = phoneToValidate.replace(/\D/g, '');
   
-  // Check if it's exactly 10 digits starting with 0
   if (localPhone.length !== 10 || !localPhone.startsWith('0')) {
     return { isValid: false, message: 'Phone number must be 10 digits starting with 0, or use +233 format' };
   }
   
-  // Check if it starts with valid Ghana prefixes
   const validPrefixes = [
     '20', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', 
     '35', '36', '37', '38', '39', '40', '41', '42', '43', '44', '45', '46', 
@@ -93,7 +130,7 @@ const validateGhanaPhoneNumber = (phone) => {
     '95', '96', '97', '98', '99'
   ];
   
-  const prefix = localPhone.substring(1, 3); // Get the network prefix (after the 0)
+  const prefix = localPhone.substring(1, 3);
   
   if (!validPrefixes.includes(prefix)) {
     return { isValid: false, message: 'Please enter a valid Ghana phone number' };
@@ -102,7 +139,7 @@ const validateGhanaPhoneNumber = (phone) => {
   return { 
     isValid: true, 
     message: 'Valid Ghana number',
-    formattedPhone: localPhone // Always store in local format
+    formattedPhone: localPhone
   };
 };
 
@@ -128,12 +165,15 @@ const getEnhancedErrorMessage = (error) => {
     return 'Network error. Please check your connection and try again.';
   }
   
+  if (message.includes('rate limit')) {
+    return 'Too many attempts. Please try again in a few minutes.';
+  }
+  
   return error.message;
 };
 
 const Login = () => {
   const [isLogin, setIsLogin] = useState(true);
-  const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -141,41 +181,78 @@ const Login = () => {
     lastName: '',
     phone: ''
   });
-  const [loading, setLoading] = useState(false);
+  const [localLoading, setLocalLoading] = useState(false);
   const [error, setError] = useState('');
   const [phoneValidation, setPhoneValidation] = useState({ isValid: false, message: '' });
+  const [emailValidation, setEmailValidation] = useState({ isValid: false, message: '' });
 
-  const { signIn, signUp, signInWithGoogle } = useAuth();
+  const { signIn, signUp, signInWithGoogle, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
   const from = location.state?.from?.pathname || '/';
+  const isLoading = localLoading || authLoading;
+
+  // Use useMemo to prevent unnecessary re-renders and stale state
+  const currentEmailValidation = useMemo(() => 
+    validateEmail(formData.email), 
+    [formData.email]
+  );
+
+  const currentPhoneValidation = useMemo(() => 
+    !isLogin ? validateGhanaPhoneNumber(formData.phone) : { isValid: true, message: '' }, 
+    [formData.phone, isLogin]
+  );
+
+  const handleEmailChange = (e) => {
+    const value = e.target.value;
+    setFormData(prev => ({ ...prev, email: value }));
+    // Update validation state immediately
+    const validation = validateEmail(value);
+    setEmailValidation(validation);
+  };
 
   const handlePhoneChange = (e) => {
     const value = e.target.value;
     setFormData(prev => ({ ...prev, phone: value }));
-    
-    // Validate phone number in real-time
+    // Update validation state immediately
     const validation = validateGhanaPhoneNumber(value);
     setPhoneValidation(validation);
   };
 
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+
+    // Update validation immediately for email
+    if (name === 'email') {
+      const validation = validateEmail(value);
+      setEmailValidation(validation);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
+    setLocalLoading(true);
     setError('');
 
     try {
-      // Validate phone number for registration
+      // Use the current validation state instead of re-validating
+      // This ensures we're using the most up-to-date validation
+      if (!emailValidation.isValid) {
+        setError(emailValidation.message || 'Please enter a valid email address');
+        setLocalLoading(false);
+        return;
+      }
+
+      // Validate phone number for registration using current state
       if (!isLogin) {
-        const phoneValidation = validateGhanaPhoneNumber(formData.phone);
         if (!phoneValidation.isValid) {
-          setError(phoneValidation.message);
-          setLoading(false);
+          setError(phoneValidation.message || 'Please enter a valid phone number');
+          setLocalLoading(false);
           return;
         }
         
-        // Use the formatted phone number for submission
         const submissionData = {
           firstName: formData.firstName,
           lastName: formData.lastName,
@@ -194,39 +271,54 @@ const Login = () => {
       const enhancedError = getEnhancedErrorMessage(error);
       setError(enhancedError);
       
-      // Auto-switch to registration if user not found
       if (enhancedError.includes('No account found')) {
         setTimeout(() => setIsLogin(false), 1000);
       }
     } finally {
-      setLoading(false);
+      setLocalLoading(false);
     }
   };
 
   const handleGoogleSignIn = async () => {
     try {
-      setLoading(true);
+      setLocalLoading(true);
       setError('');
       const { error } = await signInWithGoogle();
       if (error) throw error;
     } catch (error) {
       setError(getEnhancedErrorMessage(error));
-      setLoading(false);
+      setLocalLoading(false);
     }
-  };
-
-  const handleInputChange = (e) => {
-    setFormData(prev => ({
-      ...prev,
-      [e.target.name]: e.target.value
-    }));
   };
 
   const handleModeSwitch = () => {
     setIsLogin(!isLogin);
-    setError(''); // Clear errors when switching modes
-    setPhoneValidation({ isValid: false, message: '' }); // Reset phone validation
+    setError('');
+    setPhoneValidation({ isValid: false, message: '' });
+    setEmailValidation({ isValid: false, message: '' });
+    // Also reset form data when switching modes
+    setFormData({
+      email: '',
+      password: '',
+      firstName: '',
+      lastName: '',
+      phone: ''
+    });
   };
+
+  // Check if form is valid for submission - use current validation state
+  const isFormValid = useMemo(() => {
+    if (!formData.email || !formData.password) return false;
+    
+    if (!isLogin) {
+      if (!formData.firstName || !formData.lastName || !formData.phone) return false;
+      if (!emailValidation.isValid || !phoneValidation.isValid) return false;
+    } else {
+      if (!emailValidation.isValid) return false;
+    }
+    
+    return true;
+  }, [formData, isLogin, emailValidation.isValid, phoneValidation.isValid]);
 
   return (
     <div className="auth-page">
@@ -250,6 +342,7 @@ const Login = () => {
               <button 
                 className="suggestion-link"
                 onClick={() => setIsLogin(false)}
+                disabled={isLoading}
               >
                 Create Account
               </button>
@@ -257,133 +350,93 @@ const Login = () => {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="auth-form">
+        <form onSubmit={handleSubmit} className="auth-form seamless-input">
           {!isLogin && (
             <div className="form-row">
-              <div className="form-group">
-                <label htmlFor="firstName">First Name</label>
-                <div className="input-with-icon">
-                  <User size={20} />
-                  <input
-                    type="text"
-                    id="firstName"
-                    name="firstName"
-                    value={formData.firstName}
-                    onChange={handleInputChange}
-                    required={!isLogin}
-                    placeholder="Enter your first name"
-                  />
-                </div>
-              </div>
-              <div className="form-group">
-                <label htmlFor="lastName">Last Name</label>
-                <div className="input-with-icon">
-                  <User size={20} />
-                  <input
-                    type="text"
-                    id="lastName"
-                    name="lastName"
-                    value={formData.lastName}
-                    onChange={handleInputChange}
-                    required={!isLogin}
-                    placeholder="Enter your last name"
-                  />
-                </div>
-              </div>
+              <Input
+                type="text"
+                label="First Name"
+                name="firstName"
+                value={formData.firstName}
+                onChange={handleInputChange}
+                placeholder="Enter your first name"
+                required={!isLogin}
+                disabled={isLoading}
+                icon={User}
+                className="form-group"
+              />
+              <Input
+                type="text"
+                label="Last Name"
+                name="lastName"
+                value={formData.lastName}
+                onChange={handleInputChange}
+                placeholder="Enter your last name"
+                required={!isLogin}
+                disabled={isLoading}
+                icon={User}
+                className="form-group"
+              />
             </div>
           )}
 
-          <div className="form-group">
-            <label htmlFor="email">Email Address</label>
-            <div className="input-with-icon">
-              <Mail size={20} />
-              <input
-                type="email"
-                id="email"
-                name="email"
-                value={formData.email}
-                onChange={handleInputChange}
-                required
-                placeholder="Enter your email"
-              />
-            </div>
-          </div>
+          <Input
+            type="email"
+            label="Email Address"
+            name="email"
+            value={formData.email}
+            onChange={handleEmailChange}
+            placeholder="Enter your email"
+            required
+            disabled={isLoading}
+            icon={Mail}
+            validation={emailValidation}
+            className="form-group"
+          />
 
-        {!isLogin && (
-  <div className="form-group">
-    <label htmlFor="phone">Phone Number</label>
-    <div className="input-with-outer-validation">
-      <div className="input-with-icon">
-        <Phone size={20} />
-        <input
-          type="tel"
-          id="phone"
-          name="phone"
-          value={formData.phone}
-          onChange={handlePhoneChange}
-          placeholder="e.g., 024 or +23324"
-          required
-          className={formData.phone ? (phoneValidation.isValid ? 'input-valid' : 'input-invalid') : ''}
-        />
-        {formData.phone && (
-          <div className={`outer-validation-indicator ${phoneValidation.isValid ? 'valid' : 'invalid'}`}>
-            {phoneValidation.isValid ? (
-              <CheckCircle size={18} className="validation-icon" />
-            ) : (
-              <XCircle size={18} className="validation-icon" />
-            )}
-          </div>
-        )}
-      </div>
-    </div>
-    {formData.phone && (
-      <div className={`phone-validation-message ${phoneValidation.isValid ? 'valid' : 'invalid'}`}>
-        {phoneValidation.message}
-      </div>
-    )}
-    <small>Ghana number (required). Your number will be used for delivery updates and communication.</small>
-  </div>
-)}
-          <div className="form-group">
-            <label htmlFor="password">Password</label>
-            <div className="input-with-icon">
-              <Lock size={20} />
-              <input
-                type={showPassword ? 'text' : 'password'}
-                id="password"
-                name="password"
-                value={formData.password}
-                onChange={handleInputChange}
-                required
-                placeholder="Enter your password"
-                minLength="6"
-              />
-              <button
-                type="button"
-                className="password-toggle"
-                onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-              </button>
-            </div>
-            
-            {/* Password strength indicator for registration */}
-            {!isLogin && formData.password && (
-              <PasswordStrengthIndicator password={formData.password} />
-            )}
-            
-            {!isLogin && (
-              <small>Password must be at least 6 characters long</small>
-            )}
-          </div>
+          {!isLogin && (
+            <Input
+              type="tel"
+              label="Phone Number"
+              name="phone"
+              value={formData.phone}
+              onChange={handlePhoneChange}
+              placeholder="e.g., 024 or +23324"
+              required={!isLogin}
+              disabled={isLoading}
+              icon={Phone}
+              validation={phoneValidation}
+              helpText="Ghana number (required). Your number will be used for delivery updates and communication."
+              className="form-group"
+            />
+          )}
+
+          <Input
+            type="password"
+            label="Password"
+            name="password"
+            value={formData.password}
+            onChange={handleInputChange}
+            placeholder="Enter your password"
+            required
+            disabled={isLoading}
+            icon={Lock}
+            showPasswordToggle={true}
+            helpText={!isLogin ? "Password must be at least 6 characters long" : ""}
+            className="form-group"
+          />
+
+          {/* Password Strength Indicator for Registration */}
+          {!isLogin && formData.password && (
+            <PasswordStrengthIndicator password={formData.password} />
+          )}
 
           <button 
             type="submit" 
             className="btn auth-submit-btn"
-            disabled={loading || (!isLogin && !phoneValidation.isValid)}
+            disabled={isLoading || !isFormValid}
           >
-            {loading ? 'Please wait...' : (isLogin ? 'Sign In' : 'Create Account')}
+            {isLoading ? 'Please wait...' : (isLogin ? 'Sign In' : 'Create Account')}
           </button>
         </form>
 
@@ -394,7 +447,7 @@ const Login = () => {
         <button 
           onClick={handleGoogleSignIn}
           className="google-signin-btn"
-          disabled={loading}
+          disabled={isLoading}
         >
           <img src="/google-icon.svg" alt="Google" className="google-icon" />
           Sign {isLogin ? 'in' : 'up'} with Google
@@ -407,7 +460,7 @@ const Login = () => {
               type="button"
               className="switch-link"
               onClick={handleModeSwitch}
-              disabled={loading}
+              disabled={isLoading}
             >
               {isLogin ? 'Sign up' : 'Sign in'}
             </button>

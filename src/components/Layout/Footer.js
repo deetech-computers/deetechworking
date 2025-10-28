@@ -1,8 +1,36 @@
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, Phone, MapPin, MessageCircle } from 'lucide-react';
+import '../../styles/footer.css';
 
 const Footer = () => {
+  const footerRef = useRef(null);
+
+  // Initialize footer dimensions on mount to prevent CLS
+  useEffect(() => {
+    const footer = footerRef.current;
+    if (footer) {
+      // Force browser to calculate and reserve space
+      const footerHeight = footer.offsetHeight;
+      footer.style.setProperty('--footer-height', `${footerHeight}px`);
+      
+      // Add to document for main content to use
+      document.documentElement.style.setProperty('--footer-height', `${footerHeight}px`);
+    }
+
+    // Preload critical fonts to prevent font-related layout shifts
+    const preloadFonts = () => {
+      const font = new FontFace('system-ui', 'local("system-ui")');
+      font.load().then(() => {
+        document.fonts.add(font);
+      }).catch(() => {
+        // Fallback to system fonts
+      });
+    };
+
+    preloadFonts();
+  }, []);
+
   const handleEmailClick = () => {
     window.location.href = 'mailto:deetechcomputers01@gmail.com';
   };
@@ -18,48 +46,51 @@ const Footer = () => {
   };
 
   return (
-    <footer className="footer">
+    <footer className="footer" ref={footerRef}>
       <div className="container">
-        <div className="footer-content">
-          {/* Company Info */}
+        {/* Main Footer Content - 4 Column Grid */}
+        <div className="footer-grid">
+          {/* Company Info Section */}
           <div className="footer-section">
             <div className="footer-brand">
-              <h3>DEETECH COMPUTERS</h3>
+              <h3 className="footer-title">DEETECH COMPUTERS</h3>
               <div className="accent-line"></div>
             </div>
-            <p>Your trusted partner for quality laptops, phones, and accessories in Ghana.</p>
+            <p className="footer-description">
+              Your trusted partner for quality laptops, phones, and accessories in Ghana. 
+              Providing cutting-edge technology solutions with exceptional customer service.
+            </p>
           </div>
           
-          {/* Quick Links and Policies side by side */}
-          <div className="footer-columns">
-            <div className="footer-section">
-              <h4>Quick Links</h4>
-              <ul>
-                <li><Link to="/">Home</Link></li>
-                <li><Link to="/products">Products</Link></li>
-                <li><Link to="/cart">Cart</Link></li>
-                <li><Link to="/account">My Account</Link></li>
-                <li><Link to="/affiliates">Affiliates Program</Link></li>
-                <li><Link to="/about">About Us</Link></li>
-              </ul>
-            </div>
-            
-            <div className="footer-section">
-              <h4>Policies</h4>
-              <ul>
-                <li><Link to="/warranty">Warranty Policy</Link></li>
-                <li><Link to="/payment-policy">Payment Policy</Link></li>
-                <li><Link to="/delivery-policy">Delivery Policy</Link></li>
-                <li><Link to="/return-refund-policy">Return & Refund Policy</Link></li>
-                <li><Link to="/privacy-policy">Privacy Policy</Link></li>
-                <li><Link to="/terms-of-use">Terms of Use</Link></li>
-              </ul>
-            </div>
+          {/* Quick Links Section */}
+          <div className="footer-section">
+            <h4 className="footer-subtitle">Shop & Explore</h4>
+            <ul className="footer-links">
+              <li><Link to="/products">All Products</Link></li>
+              <li><Link to="/products?category=laptops">Laptops</Link></li>
+              <li><Link to="/products?category=phones">Smartphones</Link></li>
+              <li><Link to="/products?category=accessories">Accessories</Link></li>
+              <li><Link to="/products?category=monitors">Monitors</Link></li>
+              <li><Link to="/products?category=printers">Printers</Link></li>
+            </ul>
+          </div>
+          
+          {/* Support & Policies Section */}
+          <div className="footer-section">
+            <h4 className="footer-subtitle">Support & Policies</h4>
+            <ul className="footer-links">
+              <li><Link to="/warranty">Warranty Policy</Link></li>
+              <li><Link to="/delivery-policy">Delivery Policy</Link></li>
+              <li><Link to="/return-refund-policy">Returns & Refunds</Link></li>
+              <li><Link to="/payment-policy">Payment Options</Link></li>
+              <li><Link to="/faq">FAQ & Help Center</Link></li>
+              <li><Link to="/support">Contact Support</Link></li>
+            </ul>
           </div>
 
-          {/* Contact & Payment Info */}
+          {/* Contact & Company Section */}
           <div className="footer-section">
-            <h4>Contact Info</h4>
+            <h4 className="footer-subtitle">Contact & Info</h4>
             <div className="contact-info">
               <div className="contact-item clickable" onClick={handleEmailClick}>
                 <Mail size={16} />
@@ -76,6 +107,7 @@ const Footer = () => {
                     handleWhatsAppClick('233591755964');
                   }}
                   title="Chat on WhatsApp"
+                  aria-label="Chat on WhatsApp"
                 >
                   <MessageCircle size={14} />
                 </button>
@@ -91,6 +123,7 @@ const Footer = () => {
                     handleWhatsAppClick('233509673406');
                   }}
                   title="Chat on WhatsApp"
+                  aria-label="Chat on WhatsApp"
                 >
                   <MessageCircle size={14} />
                 </button>
@@ -102,20 +135,38 @@ const Footer = () => {
               </div>
             </div>
             
-            <div className="payment-methods-section">
-              <h4>Payment Methods</h4>
-              <div className="payment-methods">
-                <span>Hubtel</span>
-                <span>MTN</span>
-                <span>Telecel</span>
-                <span>Bank Transfer</span>
-              </div>
+            <div className="business-hours">
+              <h5>Business Hours</h5>
+              <p>Mon - Sat: 8:00 AM - 6:00 PM</p>
+              <p>Sunday: 10:00 AM - 4:00 PM</p>
             </div>
           </div>
         </div>
         
+        {/* Payment Methods Section */}
+        <div className="payment-section">
+          <h5 className="payment-title">Accepted Payment Methods</h5>
+          <div className="payment-methods">
+            <span className="payment-method">Hubtel</span>
+            <span className="payment-method">MTN Mobile Money</span>
+            <span className="payment-method">Telecel Cash</span>
+            <span className="payment-method">Bank Transfer</span>
+            <span className="payment-method">Cash on Delivery</span>
+          </div>
+        </div>
+
+        {/* Footer Bottom */}
         <div className="footer-bottom">
-          <p>&copy; 2024 DEETECH COMPUTERS. All rights reserved.</p>
+          <div className="footer-bottom-content">
+            <div className="legal-links">
+              <Link to="/privacy-policy">Privacy Policy</Link>
+              <span className="separator">|</span>
+              <Link to="/terms-of-use">Terms of Use</Link>
+            </div>
+            <p className="copyright">
+              &copy; 2024 DEETECH COMPUTERS. All rights reserved.
+            </p>
+          </div>
         </div>
       </div>
     </footer>

@@ -2,6 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Routes, Route, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../config/supabase';
+import '../App.css';
+import '../styles/admin.css';
+
+
 import { 
   Package, Image, BarChart3, Settings, X, Edit, Plus, Save, ArrowLeft, 
   Link as LinkIcon, Upload, ShoppingCart, Users, Eye, Truck, DollarSign,

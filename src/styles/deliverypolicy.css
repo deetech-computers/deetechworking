@@ -1,0 +1,905 @@
+/* Delivery Policy Styles with Enhanced Animations */
+.warranty-hero {
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  color: var(--white);
+  padding: 4rem 3rem;
+  border-radius: 20px;
+  margin: 2rem 0 4rem 0;
+  position: relative;
+  overflow: hidden;
+  animation: fadeInUp 0.8s ease-out;
+}
+
+.warranty-hero::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+  animation: enhancedFloat 25s infinite linear;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.hero-icon {
+  margin-bottom: 1.5rem;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  padding: 1rem;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+  0%, 20%, 50%, 80%, 100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-10px);
+  }
+  60% {
+    transform: translateY(-5px);
+  }
+}
+
+.warranty-hero h1 {
+  font-size: var(--font-size-4xl);
+  margin-bottom: 1rem;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  background: linear-gradient(45deg, #ffffff, #f0f0f0);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: titleGlow 3s ease-in-out infinite alternate;
+}
+
+.hero-subtitle {
+  font-size: var(--font-size-lg);
+  opacity: 0.9;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Quick Overview */
+.warranty-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin: 3rem 0;
+  animation: fadeInUp 0.8s ease-out 0.2s both;
+}
+
+.overview-card {
+  background: var(--white);
+  padding: 2rem 1.5rem;
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  border: 1px solid var(--gray-200);
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  position: relative;
+  overflow: hidden;
+}
+
+.overview-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary-color), var(--primary-light));
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+
+.overview-card:hover::before {
+  transform: scaleX(1);
+}
+
+.overview-card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-xl);
+}
+
+.overview-card svg {
+  margin-bottom: 1rem;
+  color: var(--primary-color);
+  transition: transform 0.3s ease;
+}
+
+.overview-card:hover svg {
+  transform: scale(1.1) rotate(5deg);
+}
+
+.overview-card h3 {
+  font-size: var(--font-size-lg);
+  margin-bottom: 0.5rem;
+  color: var(--gray-800);
+  font-weight: var(--font-weight-semibold);
+}
+
+.overview-card p {
+  color: var(--gray-600);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Warranty Details Sections */
+.warranty-details {
+  margin: 3rem 0;
+  animation: fadeInUp 0.8s ease-out 0.4s both;
+}
+
+.warranty-section {
+  background: var(--white);
+  border-radius: 20px;
+  padding: 2.5rem;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--gray-200);
+}
+
+.warranty-section h2 {
+  font-size: var(--font-size-2xl);
+  margin-bottom: 2rem;
+  color: var(--gray-800);
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--gray-200);
+}
+
+/* Warranty Cards */
+.warranty-card {
+  background: var(--gray-50);
+  border-radius: 16px;
+  margin-bottom: 1.5rem;
+  border: 2px solid transparent;
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.warranty-card.covered {
+  border-color: var(--success);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(16, 185, 129, 0.02));
+}
+
+.warranty-card.not-covered {
+  border-color: var(--error);
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.05), rgba(239, 68, 68, 0.02));
+}
+
+.warranty-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-md);
+}
+
+.warranty-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem 1.5rem 0 1.5rem;
+}
+
+.warranty-header h3,
+.warranty-header h4 {
+  margin: 0;
+  color: var(--gray-800);
+  font-weight: var(--font-weight-semibold);
+}
+
+.warranty-header h3 {
+  font-size: var(--font-size-lg);
+}
+
+.warranty-header h4 {
+  font-size: var(--font-size-base);
+}
+
+.icon-covered {
+  color: var(--success);
+  flex-shrink: 0;
+}
+
+.icon-not-covered {
+  color: var(--error);
+  flex-shrink: 0;
+}
+
+.warranty-content {
+  padding: 1rem 1.5rem 1.5rem 1.5rem;
+}
+
+.covered-item,
+.not-covered-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem;
+  border-radius: 8px;
+  transition: background-color 0.3s ease;
+}
+
+.covered-item:hover,
+.not-covered-item:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.covered-item span,
+.not-covered-item span {
+  color: var(--gray-700);
+  line-height: 1.5;
+  flex: 1;
+}
+
+.covered-item strong,
+.not-covered-item strong {
+  color: var(--gray-800);
+}
+
+.note {
+  background: rgba(255, 255, 255, 0.8);
+  padding: 1rem;
+  border-radius: 8px;
+  margin-top: 1rem;
+  border-left: 4px solid var(--warning);
+}
+
+.note strong {
+  color: var(--warning);
+}
+
+.note p {
+  margin: 0.25rem 0 0 0;
+  color: var(--gray-600);
+  font-size: var(--font-size-sm);
+}
+
+/* Important Notes Section */
+.important-notes {
+  margin: 4rem 0;
+  animation: fadeInUp 0.8s ease-out 0.6s both;
+}
+
+.notes-card {
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  color: var(--white);
+  padding: 3rem;
+  border-radius: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.notes-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+  animation: enhancedFloat 25s infinite linear;
+}
+
+.warning-icon {
+  position: relative;
+  z-index: 2;
+  margin-bottom: 1.5rem;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  padding: 1rem;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.notes-card h3 {
+  position: relative;
+  z-index: 2;
+  font-size: var(--font-size-2xl);
+  margin-bottom: 2rem;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.notes-list {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.note-item {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  padding: 1.5rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: all 0.3s ease;
+}
+
+.note-item:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateY(-3px);
+}
+
+.note-item strong {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--white);
+  font-size: var(--font-size-base);
+}
+
+.note-item p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.5;
+  font-size: var(--font-size-sm);
+}
+
+/* About CTA Section */
+.about-cta {
+  background: var(--gray-50);
+  padding: 4rem 3rem;
+  border-radius: 20px;
+  margin: 4rem 0;
+  text-align: center;
+  animation: fadeInUp 0.8s ease-out 0.8s both;
+}
+
+.cta-content h2 {
+  font-size: var(--font-size-3xl);
+  margin-bottom: 1rem;
+  color: var(--gray-800);
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.cta-content p {
+  font-size: var(--font-size-lg);
+  color: var(--gray-600);
+  margin-bottom: 2rem;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.cta-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* Button Styles */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 2rem;
+  border-radius: 12px;
+  text-decoration: none;
+  font-weight: var(--font-weight-semibold);
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transition: left 0.6s ease;
+}
+
+.btn:hover::before {
+  left: 100%;
+}
+
+.btn-large {
+  padding: 1.25rem 2.5rem;
+  font-size: var(--font-size-lg);
+}
+
+
+
+
+
+/* Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes titleGlow {
+  from {
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  }
+  to {
+    text-shadow: 0 2px 20px rgba(255, 255, 255, 0.4), 0 4px 30px rgba(255, 255, 255, 0.2);
+  }
+}
+
+@keyframes enhancedFloat {
+  0% { 
+    transform: translate(0, 0) rotate(0deg) scale(1);
+    opacity: 0.05;
+  }
+  25% { 
+    transform: translate(-30px, -30px) rotate(90deg) scale(1.1);
+    opacity: 0.08;
+  }
+  50% { 
+    transform: translate(-60px, -60px) rotate(180deg) scale(1.05);
+    opacity: 0.06;
+  }
+  75% { 
+    transform: translate(-30px, -30px) rotate(270deg) scale(1.1);
+    opacity: 0.08;
+  }
+  100% { 
+    transform: translate(0, 0) rotate(360deg) scale(1);
+    opacity: 0.05;
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .warranty-hero,
+  .warranty-section,
+  .notes-card,
+  .about-cta {
+    padding: 3rem 2rem;
+  }
+  
+  .notes-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .warranty-hero {
+    padding: 2.5rem 1.5rem;
+    margin: 1rem 0 2rem 0;
+  }
+  
+  .warranty-hero h1 {
+    font-size: var(--font-size-3xl);
+  }
+  
+  .hero-subtitle {
+    font-size: var(--font-size-base);
+  }
+  
+  .warranty-overview {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .warranty-section,
+  .notes-card,
+  .about-cta {
+    padding: 2rem 1.5rem;
+  }
+  
+  .warranty-section h2 {
+    font-size: var(--font-size-xl);
+  }
+  
+  .warranty-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  
+  .cta-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+ }
+
+@media (max-width: 480px) {
+  .warranty-hero {
+    padding: 2rem 1rem;
+  }
+  
+  .warranty-hero h1 {
+    font-size: var(--font-size-2xl);
+  }
+  
+  .overview-card,
+  .warranty-card,
+  .note-item {
+    padding: 1.5rem 1rem;
+  }
+  
+  .warranty-section h2,
+  .notes-card h3,
+  .about-cta h2 {
+    font-size: var(--font-size-xl);
+  }
+  
+  .warranty-header h3 {
+    font-size: var(--font-size-base);
+  }
+}
+
+/* Additional Enhancements */
+.warranty-card {
+  position: relative;
+}
+
+.warranty-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.05), rgba(59, 130, 246, 0.05));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.warranty-card:hover::after {
+  opacity: 1;
+}
+
+/* Icon Animations */
+.hero-icon,
+.warning-icon,
+.overview-card svg,
+.warranty-header svg {
+  animation: fadeInUp 0.8s ease-out;
+}
+
+/* Success and Error States */
+.covered-item .icon-covered,
+.not-covered-item .icon-not-covered {
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+
+/* ===== DELIVERY POLICY/WARRANTY DARK MODE ===== */
+
+/* Hero Section - Dark Mode */
+.dark-mode .warranty-hero {
+  background: linear-gradient(135deg, #1e3a8a, #1e40af);
+  color: var(--text-primary);
+}
+
+.dark-mode .warranty-hero::before {
+  opacity: 0.03;
+}
+
+.dark-mode .warranty-hero h1 {
+  background: linear-gradient(45deg, #f1f5f9, #e2e8f0);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.dark-mode .hero-subtitle {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.dark-mode .hero-icon {
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Quick Overview - Dark Mode */
+.dark-mode .overview-card {
+  background: var(--gray-100);
+  border: 1px solid var(--border-light);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.dark-mode .overview-card::before {
+  background: linear-gradient(90deg, var(--primary-light), var(--primary-color));
+}
+
+.dark-mode .overview-card:hover {
+  background: var(--gray-200);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+}
+
+.dark-mode .overview-card h3 {
+  color: var(--text-primary);
+}
+
+.dark-mode .overview-card p {
+  color: var(--text-secondary);
+}
+
+.dark-mode .overview-card svg {
+  color: var(--primary-light);
+}
+
+/* Warranty Details Sections - Dark Mode */
+.dark-mode .warranty-section {
+  background: var(--gray-100);
+  border: 1px solid var(--border-light);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.dark-mode .warranty-section h2 {
+  color: var(--text-primary);
+  border-bottom: 2px solid var(--border-light);
+}
+
+/* Warranty Cards - Dark Mode */
+.dark-mode .warranty-card {
+  background: var(--gray-50);
+  border: 2px solid transparent;
+}
+
+.dark-mode .warranty-card.covered {
+  border-color: #4ade80; /* Brighter green for dark mode */
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(34, 197, 94, 0.05));
+}
+
+.dark-mode .warranty-card.not-covered {
+  border-color: #f87171; /* Brighter red for dark mode */
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.05));
+}
+
+.dark-mode .warranty-card:hover {
+  background: var(--gray-100);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+}
+
+.dark-mode .warranty-header h3,
+.dark-mode .warranty-header h4 {
+  color: var(--text-primary);
+}
+
+.dark-mode .icon-covered {
+  color: #4ade80; /* Brighter green */
+}
+
+.dark-mode .icon-not-covered {
+  color: #f87171; /* Brighter red */
+}
+
+/* Covered/Not Covered Items - Dark Mode */
+.dark-mode .covered-item,
+.dark-mode .not-covered-item {
+  background: transparent;
+}
+
+.dark-mode .covered-item:hover,
+.dark-mode .not-covered-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.dark-mode .covered-item span,
+.dark-mode .not-covered-item span {
+  color: var(--text-secondary);
+}
+
+.dark-mode .covered-item strong,
+.dark-mode .not-covered-item strong {
+  color: var(--text-primary);
+}
+
+/* Notes - Dark Mode */
+.dark-mode .note {
+  background: rgba(255, 255, 255, 0.05);
+  border-left: 4px solid #fbbf24; /* Brighter amber for dark mode */
+}
+
+.dark-mode .note strong {
+  color: #fbbf24; /* Brighter amber */
+}
+
+.dark-mode .note p {
+  color: var(--text-secondary);
+}
+
+/* Important Notes Section - Dark Mode */
+.dark-mode .important-notes {
+  background: transparent;
+}
+
+.dark-mode .notes-card {
+  background: linear-gradient(135deg, #1e3a8a, #1e40af);
+  color: var(--text-primary);
+}
+
+.dark-mode .notes-card::before {
+  opacity: 0.05;
+}
+
+.dark-mode .warning-icon {
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.dark-mode .notes-card h3 {
+  color: var(--text-primary);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.dark-mode .note-item {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.dark-mode .note-item:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.dark-mode .note-item strong {
+  color: var(--text-primary);
+}
+
+.dark-mode .note-item p {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* About CTA Section - Dark Mode */
+.dark-mode .about-cta {
+  background: var(--gray-50);
+  color: var(--text-primary);
+}
+
+.dark-mode .cta-content h2 {
+  background: linear-gradient(135deg, var(--primary-light), var(--primary-color));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.dark-mode .cta-content p {
+  color: var(--text-secondary);
+}
+
+/* Button Styles - Dark Mode */
+.dark-mode .btn {
+  color: var(--text-primary);
+}
+
+.dark-mode .btn::before {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+}
+
+.dark-mode .btn-primary {
+  background: var(--primary-color);
+  color: var(--text-primary);
+  border-color: var(--primary-color);
+}
+
+.dark-mode .btn-primary:hover {
+  background: var(--primary-dark);
+  color: var(--text-primary);
+}
+
+.dark-mode .btn-outline {
+  background: transparent;
+  color: var(--text-primary);
+  border-color: var(--primary-light);
+}
+
+.dark-mode .btn-outline:hover {
+  background: var(--primary-light);
+  color: var(--bg-primary);
+}
+
+/* Additional Enhancements - Dark Mode */
+.dark-mode .warranty-card::after {
+  background: linear-gradient(135deg, rgba(96, 165, 250, 0.08), rgba(59, 130, 246, 0.08));
+}
+
+/* Focus States - Dark Mode */
+.dark-mode .btn:focus,
+.dark-mode .overview-card:focus,
+.dark-mode .warranty-card:focus {
+  outline: 2px solid var(--primary-light);
+  outline-offset: 2px;
+}
+
+/* High Contrast Mode Support - Dark Mode */
+@media (prefers-contrast: high) {
+  .dark-mode .warranty-section,
+  .dark-mode .overview-card,
+  .dark-mode .warranty-card {
+    border: 2px solid var(--border-light);
+  }
+}
+
+/* Reduced Motion Support - Dark Mode */
+@media (prefers-reduced-motion: reduce) {
+  .dark-mode .warranty-hero::before,
+  .dark-mode .notes-card::before {
+    animation: none;
+  }
+  
+  .dark-mode .overview-card:hover,
+  .dark-mode .warranty-card:hover,
+  .dark-mode .note-item:hover {
+    transform: none;
+  }
+}
+
+/* Mobile Responsive - Dark Mode */
+@media (max-width: 768px) {
+  .dark-mode .warranty-hero,
+  .dark-mode .warranty-section,
+  .dark-mode .notes-card,
+  .dark-mode .about-cta {
+    background: var(--gray-100);
+  }
+}
+
+/* Smooth transitions for dark mode toggle */
+.warranty-hero,
+.overview-card,
+.warranty-section,
+.warranty-card,
+.notes-card,
+.about-cta,
+.note-item,
+.btn {
+  transition: background-color 0.3s ease, 
+              border-color 0.3s ease, 
+              color 0.3s ease,
+              box-shadow 0.3s ease;
+}
+
+/* Enhanced contrast for important elements */
+.dark-mode .warranty-hero h1,
+.dark-mode .warranty-header h3,
+.dark-mode .notes-card h3,
+.dark-mode .cta-content h2 {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Print Styles - Dark Mode */
+@media print {
+  .dark-mode .warranty-hero {
+    background: #f8f9fa !important;
+    color: black !important;
+  }
+  
+  .dark-mode .overview-card,
+  .dark-mode .warranty-section,
+  .dark-mode .warranty-card {
+    background: white !important;
+    color: black !important;
+    border: 1px solid #ccc !important;
+  }
+}

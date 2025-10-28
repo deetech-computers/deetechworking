@@ -1,0 +1,422 @@
+/* Footer Styles - CLS Optimized */
+.footer {
+  background: #0a0a0a;
+  color: #ffffff;
+  padding: 50px 0 0;
+  margin-top: auto;
+  border-top: 1px solid #333;
+  /* CLS Prevention */
+  contain: layout style paint;
+  min-height: 400px; /* Reserve consistent space */
+  position: relative;
+  /* Prevent font-related shifts */
+  font-size: 14px;
+  line-height: 1.6;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.footer .container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  contain: layout;
+}
+
+/* Main Footer Grid */
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1.5fr;
+  gap: 40px;
+  padding-bottom: 40px;
+  border-bottom: 1px solid #333;
+  /* CLS: Reserve consistent height */
+  min-height: 200px;
+}
+
+/* Footer Sections */
+.footer-section {
+  display: flex;
+  flex-direction: column;
+  /* CLS: Prevent content shifts */
+  min-height: 150px;
+}
+
+.footer-brand {
+  margin-bottom: 20px;
+  /* CLS: Fixed height for brand section */
+  height: 60px;
+}
+
+.footer-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 8px;
+  letter-spacing: -0.5px;
+  /* CLS: Prevent text wrap shifts */
+  line-height: 1.2;
+}
+
+.accent-line {
+  width: 40px;
+  height: 3px;
+  background: #007bff;
+  border-radius: 2px;
+  /* CLS: Fixed dimensions */
+  flex-shrink: 0;
+}
+
+.footer-subtitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  /* CLS: Fixed height */
+  height: 24px;
+  line-height: 1.2;
+}
+
+.footer-description {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #cccccc;
+  margin: 0;
+  /* CLS: Prevent text reflow */
+  min-height: 80px;
+}
+
+/* Footer Links */
+.footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  /* CLS: Fixed container height */
+  min-height: 200px;
+}
+
+.footer-links li {
+  margin-bottom: 12px;
+  /* CLS: Consistent item height */
+  height: 20px;
+}
+
+.footer-links a {
+  color: #cccccc;
+  text-decoration: none;
+  font-size: 14px;
+  transition: color 0.3s ease;
+  display: block;
+  /* CLS: Prevent link text shifts */
+  line-height: 1.4;
+}
+
+.footer-links a:hover {
+  color: #ffffff;
+  transform: translateX(2px);
+}
+
+/* Contact Info */
+.contact-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 25px;
+  /* CLS: Fixed container height */
+  min-height: 180px;
+}
+
+.contact-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #cccccc;
+  font-size: 14px;
+  transition: color 0.3s ease;
+  position: relative;
+  padding-right: 30px;
+  /* CLS: Consistent item height */
+  height: 24px;
+  line-height: 1.4;
+}
+
+.contact-item.clickable {
+  cursor: pointer;
+}
+
+.contact-item.clickable:hover {
+  color: #ffffff;
+}
+
+.contact-item svg {
+  flex-shrink: 0;
+  color: #666;
+  /* CLS: Fixed icon dimensions */
+  width: 16px;
+  height: 16px;
+}
+
+.whatsapp-btn {
+  position: absolute;
+  right: 0;
+  background: #25D366;
+  border: none;
+  border-radius: 4px;
+  padding: 4px;
+  color: white;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* CLS: Fixed button dimensions */
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.whatsapp-btn:hover {
+  background: #128C7E;
+}
+
+/* Business Hours */
+.business-hours {
+  margin-top: 20px;
+  /* CLS: Fixed section height */
+  min-height: 80px;
+}
+
+.business-hours h5 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 8px;
+  /* CLS: Fixed height */
+  height: 20px;
+  line-height: 1.2;
+}
+
+.business-hours p {
+  font-size: 13px;
+  color: #cccccc;
+  margin: 4px 0;
+  line-height: 1.4;
+  /* CLS: Consistent paragraph height */
+  height: 18px;
+}
+
+/* Payment Section */
+.payment-section {
+  padding: 30px 0;
+  border-bottom: 1px solid #333;
+  /* CLS: Fixed section height */
+  min-height: 80px;
+}
+
+.payment-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 15px;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  /* CLS: Fixed height */
+  height: 20px;
+  line-height: 1.2;
+}
+
+.payment-methods {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  /* CLS: Prevent container height shifts */
+  min-height: 40px;
+}
+
+.payment-method {
+  padding: 6px 12px;
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #cccccc;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  /* CLS: Fixed element dimensions */
+  height: 28px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.payment-method:hover {
+  background: #333;
+  color: #ffffff;
+  border-color: #555;
+}
+
+/* Footer Bottom */
+.footer-bottom {
+  padding: 25px 0;
+  /* CLS: Fixed height */
+  min-height: 70px;
+}
+
+.footer-bottom-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  /* CLS: Prevent content shifts */
+  min-height: 40px;
+}
+
+.legal-links {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  /* CLS: Fixed container height */
+  min-height: 20px;
+}
+
+.legal-links a {
+  color: #cccccc;
+  text-decoration: none;
+  font-size: 13px;
+  transition: color 0.3s ease;
+  /* CLS: Prevent text shifts */
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.legal-links a:hover {
+  color: #ffffff;
+}
+
+.separator {
+  color: #666;
+  font-size: 13px;
+  /* CLS: Fixed dimensions */
+  line-height: 1;
+}
+
+.copyright {
+  font-size: 13px;
+  color: #999;
+  margin: 0;
+  text-align: center;
+  /* CLS: Fixed height */
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* Responsive Design - CLS Optimized */
+@media (max-width: 1024px) {
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    /* CLS: Adjust reserved height for tablet */
+    min-height: 350px;
+  }
+  
+  .footer-section {
+    min-height: 180px;
+  }
+}
+
+@media (max-width: 768px) {
+  .footer {
+    padding: 40px 0 0;
+    /* CLS: Adjust mobile height */
+    min-height: 600px;
+  }
+  
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+    /* CLS: Adjust mobile grid height */
+    min-height: 500px;
+  }
+  
+  .footer-section {
+    min-height: auto; /* Let content determine height on mobile */
+  }
+  
+  .footer-bottom-content {
+    flex-direction: column;
+    text-align: center;
+    gap: 15px;
+    /* CLS: Adjust mobile footer bottom height */
+    min-height: 80px;
+  }
+  
+  .legal-links {
+    justify-content: center;
+    flex-wrap: wrap;
+    /* CLS: Adjust mobile legal links height */
+    min-height: 40px;
+  }
+  
+  .payment-methods {
+    gap: 10px;
+    /* CLS: Adjust mobile payment methods height */
+    min-height: 60px;
+  }
+  
+  .payment-method {
+    font-size: 11px;
+    padding: 5px 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .footer .container {
+    padding: 0 15px;
+  }
+  
+  .footer-grid {
+    gap: 25px;
+  }
+  
+  .footer-title {
+    font-size: 20px;
+  }
+  
+  .footer-subtitle {
+    font-size: 15px;
+  }
+  
+  .contact-item {
+    font-size: 13px;
+  }
+  
+  .payment-methods {
+    justify-content: flex-start;
+  }
+  
+  /* CLS: Further mobile adjustments */
+  .footer {
+    min-height: 650px;
+  }
+  
+  .footer-grid {
+    min-height: 550px;
+  }
+}
+
+/* Additional CLS Prevention */
+.footer * {
+  box-sizing: border-box;
+}
+
+/* Ensure images/icons don't cause shifts */
+.footer img,
+.footer svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+

@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../config/supabase';
+import '../App.css';
+import '../styles/wishlist.css';
+
 import { Heart, ShoppingCart, Trash2 } from 'lucide-react';
 
 const Wishlist = () => {

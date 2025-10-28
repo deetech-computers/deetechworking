@@ -1,5 +1,9 @@
 import React from 'react';
 import { Truck, Package, Clock, CheckCircle, X, MapPin, Phone, MessageCircle } from 'lucide-react';
+import '../App.css';
+import '../styles/deliverypolicy.css';
+
+
 
 const DeliveryPolicy = () => {
   return (

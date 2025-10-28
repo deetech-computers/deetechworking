@@ -2,8 +2,34 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../config/supabase';
-import { Shield, Truck, Gift, BarChart3, Calendar, DollarSign, AlertCircle, Package } from 'lucide-react';
+import { sendOrderConfirmation } from '../services/emailService';
+import { Shield, Truck, Gift, BarChart3, Calendar, DollarSign, AlertCircle, Package, X } from 'lucide-react';
 import CheckoutAffiliateInput from '../components/CheckoutAffiliateInput';
+import '../App.css';
+import '../styles/checkout.css';
+import '../styles/checkoutaffiliateinput .css';
+
+// Toast Notification Component
+const ToastNotification = ({ message, type = 'success', onClose }) => {
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      onClose();
+    }, 4000);
+
+    return () => clearTimeout(timer);
+  }, [onClose]);
+
+  return (
+    <div className={`toast-notification ${type}`}>
+      <div className="toast-content">
+        <span className="toast-message">{message}</span>
+        <button onClick={onClose} className="toast-close">
+          ×
+        </button>
+      </div>
+    </div>
+  );
+};
 
 const Checkout = () => {
   const { user } = useAuth();
@@ -31,6 +57,8 @@ const Checkout = () => {
     issues: [],
     availableProducts: []
   });
+  const [showCheckoutModal, setShowCheckoutModal] = useState(false);
+  const [toast, setToast] = useState(null);
 
   const regions = [
     'Greater Accra', 'Ashanti', 'Western', 'Central', 'Eastern',
@@ -102,6 +130,14 @@ const Checkout = () => {
     // Verify stock availability on component load
     verifyStockAvailability(cartData);
   }, [user, navigate, searchParams]);
+
+  const showToast = (message, type = 'success') => {
+    setToast({ message, type });
+  };
+
+  const closeToast = () => {
+    setToast(null);
+  };
 
   // ENHANCED: Real-time stock verification with better error handling
   const verifyStockAvailability = async (cartItems) => {
@@ -350,38 +386,108 @@ const Checkout = () => {
     return cleaned;
   };
 
+  // UPDATED: Send order confirmation email function
+  const sendOrderConfirmationEmail = async (orderId, totalAmount) => {
+    try {
+      await sendOrderConfirmation(userInfo.email, {
+        customerName: `${userInfo.firstName} ${userInfo.lastName}`,
+        orderId: orderId,
+        total: totalAmount,
+        items: cart.map(item => ({
+          name: item.name,
+          quantity: item.quantity,
+          price: item.price
+        })),
+        shippingAddress: `${userInfo.address}, ${userInfo.city}, ${userInfo.region}`,
+        paymentMethod: paymentMethod,
+        orderDate: new Date().toLocaleDateString()
+      });
+      console.log('Order confirmation email sent successfully');
+    } catch (emailError) {
+      console.warn('Failed to send order confirmation email:', emailError);
+      // Don't throw error - email failure shouldn't block order completion
+    }
+  };
+
+  // NEW: Validate form before showing checkout modal
+  const validateForm = () => {
+    // Check required fields
+    if (!userInfo.firstName.trim()) {
+      showToast('Please enter your first name', 'error');
+      document.getElementById('firstName')?.focus();
+      return false;
+    }
+
+    if (!userInfo.lastName.trim()) {
+      showToast('Please enter your last name', 'error');
+      document.getElementById('lastName')?.focus();
+      return false;
+    }
+
+    if (!userInfo.email.trim()) {
+      showToast('Please enter your email address', 'error');
+      document.getElementById('email')?.focus();
+      return false;
+    }
+
+    const formattedPhone = formatPhoneNumber(userInfo.phone);
+    if (!validatePhoneNumber(formattedPhone)) {
+      showToast('Please enter a valid Ghana phone number (e.g., 0241234567 or +233241234567)', 'error');
+      document.getElementById('phone')?.focus();
+      return false;
+    }
+
+    if (!userInfo.address.trim()) {
+      showToast('Please enter your delivery address', 'error');
+      document.getElementById('address')?.focus();
+      return false;
+    }
+
+    if (!userInfo.region) {
+      showToast('Please select your region', 'error');
+      document.getElementById('region')?.focus();
+      return false;
+    }
+
+    if (!userInfo.city.trim()) {
+      showToast('Please enter your city', 'error');
+      document.getElementById('city')?.focus();
+      return false;
+    }
+
+    if (!paymentMethod) {
+      showToast('Please select a payment method', 'error');
+      return false;
+    }
+
+    if (!paymentProof) {
+      showToast('Please upload payment proof', 'error');
+      document.getElementById('paymentProof')?.focus();
+      return false;
+    }
+
+    // Final stock verification
+    if (!stockVerification.verified) {
+      showToast('Some items in your cart have stock issues. Please review your cart.', 'error');
+      return false;
+    }
+
+    return true;
+  };
+
+  // NEW: Handle checkout button click
+  const handleCheckoutClick = () => {
+    if (validateForm()) {
+      setShowCheckoutModal(true);
+    }
+  };
+
   // UPDATED: Main checkout handler with transaction safety
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async () => {
     setLoading(true);
 
     try {
-      // Validate inputs
       const formattedPhone = formatPhoneNumber(userInfo.phone);
-      if (!validatePhoneNumber(formattedPhone)) {
-        alert('Please enter a valid Ghana phone number (e.g., 0241234567 or +233241234567)');
-        setLoading(false);
-        return;
-      }
-
-      if (!paymentMethod) {
-        alert('Please select a payment method');
-        setLoading(false);
-        return;
-      }
-
-      if (!paymentProof) {
-        alert('Please upload payment proof');
-        setLoading(false);
-        return;
-      }
-
-      // Final stock verification before processing
-      if (!stockVerification.verified) {
-        alert('Some items in your cart have stock issues. Please review your cart.');
-        setLoading(false);
-        return;
-      }
 
       // Upload payment proof with retry logic
       let publicUrl = null;
@@ -411,7 +517,7 @@ const Checkout = () => {
         
       } catch (uploadError) {
         console.error('Payment proof upload failed:', uploadError);
-        alert(`Upload failed: ${uploadError.message}. Please try again or contact support.`);
+        showToast(`Upload failed: ${uploadError.message}. Please try again or contact support.`, 'error');
         setLoading(false);
         return;
       }
@@ -468,32 +574,41 @@ const Checkout = () => {
       if (!order) {
         await processOrderWithFallback(orderData, commissionAmount);
       } else {
+        // ✅ NEW: Send order confirmation email
+        await sendOrderConfirmationEmail(order.id, totalAmount);
+
         // Success - clear local storage and navigate
         localStorage.removeItem('deetech-cart');
         localStorage.removeItem('checkout_affiliate_code');
         window.dispatchEvent(new Event('storage'));
 
-        // Navigate to thank you page
-        navigate('/thank-you', { 
-          state: { 
-            orderId: order.id,
-            affiliateCode: affiliateCode,
-            commissionAmount: commissionAmount,
-            affiliateName: affiliateInfo?.full_name,
-            totalAmount: totalAmount
-          } 
-        });
+        // Close modal and show success toast
+        setShowCheckoutModal(false);
+        showToast('Order placed successfully! Redirecting...', 'success');
+
+        // Navigate to thank you page after a short delay
+        setTimeout(() => {
+          navigate('/thank-you', { 
+            state: { 
+              orderId: order.id,
+              affiliateCode: affiliateCode,
+              commissionAmount: commissionAmount,
+              affiliateName: affiliateInfo?.full_name,
+              totalAmount: totalAmount
+            } 
+          });
+        }, 2000);
       }
 
     } catch (error) {
       console.error('Checkout error:', error);
-      alert(`Error placing order: ${error.message}. Please try again.`);
+      showToast(`Error placing order: ${error.message}. Please try again.`, 'error');
     } finally {
       setLoading(false);
     }
   };
 
-  // FALLBACK: Process order if RPC function is not available
+  // UPDATED: FALLBACK: Process order if RPC function is not available
   const processOrderWithFallback = async (orderData, commissionAmount) => {
     try {
       // Create order
@@ -526,20 +641,30 @@ const Checkout = () => {
         });
       }
 
+      // ✅ NEW: Send order confirmation email
+      await sendOrderConfirmationEmail(order.id, orderData.total_amount);
+
       // Success - clear local storage and navigate
       localStorage.removeItem('deetech-cart');
       localStorage.removeItem('checkout_affiliate_code');
       window.dispatchEvent(new Event('storage'));
 
-      navigate('/thank-you', { 
-        state: { 
-          orderId: order.id,
-          affiliateCode: affiliateCode,
-          commissionAmount: commissionAmount,
-          affiliateName: affiliateInfo?.full_name,
-          totalAmount: orderData.total_amount
-        } 
-      });
+      // Close modal and show success toast
+      setShowCheckoutModal(false);
+      showToast('Order placed successfully! Redirecting...', 'success');
+
+      // Navigate to thank you page after a short delay
+      setTimeout(() => {
+        navigate('/thank-you', { 
+          state: { 
+            orderId: order.id,
+            affiliateCode: affiliateCode,
+            commissionAmount: commissionAmount,
+            affiliateName: affiliateInfo?.full_name,
+            totalAmount: orderData.total_amount
+          } 
+        });
+      }, 2000);
 
     } catch (error) {
       console.error('Fallback order processing failed:', error);
@@ -762,6 +887,14 @@ const Checkout = () => {
 
   return (
     <div className="container">
+      {toast && (
+        <ToastNotification 
+          message={toast.message} 
+          type={toast.type} 
+          onClose={closeToast} 
+        />
+      )}
+      
       <h1>Checkout</h1>
       
       {/* Stock Verification Status */}
@@ -794,7 +927,8 @@ const Checkout = () => {
       
       <div className="checkout-layout">
         <div className="checkout-form-section">
-          <form onSubmit={handleSubmit} className="checkout-form">
+          <form className="checkout-form">
+            {/* Customer Information Section */}
             <div className="form-section">
               <h2>
                 <Shield size={20} />
@@ -829,13 +963,13 @@ const Checkout = () => {
               <div className="form-group">
                 <label htmlFor="email">Email Address *</label>
                 <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={userInfo.email}
-                  onChange={handleInputChange}
-                  required
-                />
+                    type="email"
+                    id="email"
+                    name="email"
+                    value={userInfo.email}
+                    onChange={handleInputChange}
+                    required
+                  />
               </div>
               
               <div className="form-group">
@@ -1072,20 +1206,24 @@ const Checkout = () => {
               </div>
             </div>
 
-            <button 
-              type="submit" 
-              className="btn btn-large checkout-submit-btn"
-              disabled={loading || !stockVerification.verified}
-            >
-              {loading ? 'Processing Order...' : `Place Order - GH₵ ${totalAmount.toFixed(2)}`}
-            </button>
+            {/* DESKTOP Checkout Button - Hidden on Mobile */}
+            <div className="desktop-checkout-btn-container">
+              <button 
+                type="button"
+                className="btn btn-large checkout-submit-btn"
+                disabled={loading || !stockVerification.verified}
+                onClick={handleCheckoutClick}
+              >
+                Review & Place Order - GH₵ {totalAmount.toFixed(2)}
+              </button>
 
-            {!stockVerification.verified && (
-              <div className="checkout-disabled-message">
-                <AlertCircle size={16} />
-                Cannot proceed with checkout due to stock issues. Please review your cart.
-              </div>
-            )}
+              {!stockVerification.verified && (
+                <div className="checkout-disabled-message">
+                  <AlertCircle size={16} />
+                  Cannot proceed with checkout due to stock issues. Please review your cart.
+                </div>
+              )}
+            </div>
           </form>
         </div>
 
@@ -1178,6 +1316,137 @@ const Checkout = () => {
             )}
           </div>
         </div>
+      </div>
+
+      {/* Checkout Pop-out Modal */}
+      {showCheckoutModal && (
+        <div className="checkout-modal-overlay">
+          <div className="checkout-modal">
+            <div className="checkout-modal-header">
+              <h2>Confirm Your Order</h2>
+              <button 
+                className="close-modal-btn"
+                onClick={() => setShowCheckoutModal(false)}
+                disabled={loading}
+              >
+                <X size={20} />
+              </button>
+            </div>
+            
+            <div className="checkout-modal-content">
+              <div className="order-review-section">
+                <h3>Order Details</h3>
+                <div className="review-items">
+                  {cart.map(item => (
+                    <div key={item.id} className="review-item">
+                      <span className="item-name">{item.name}</span>
+                      <span className="item-quantity">Qty: {item.quantity}</span>
+                      <span className="item-price">GH₵ {(item.price * item.quantity).toFixed(2)}</span>
+                    </div>
+                  ))}
+                </div>
+                
+                <div className="review-totals">
+                  <div className="total-line">
+                    <span>Subtotal:</span>
+                    <span>GH₵ {totalAmount.toFixed(2)}</span>
+                  </div>
+                  <div className="total-line">
+                    <span>Delivery:</span>
+                    <span className="free">FREE</span>
+                  </div>
+                  <div className="total-line grand-total">
+                    <span>Total:</span>
+                    <span>GH₵ {totalAmount.toFixed(2)}</span>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="customer-review-section">
+                <h3>Delivery Information</h3>
+                <div className="review-info">
+                  <p><strong>Name:</strong> {userInfo.firstName} {userInfo.lastName}</p>
+                  <p><strong>Phone:</strong> {userInfo.phone}</p>
+                  <p><strong>Email:</strong> {userInfo.email}</p>
+                  <p><strong>Address:</strong> {userInfo.address}, {userInfo.city}, {userInfo.region}</p>
+                  <p><strong>Payment Method:</strong> {paymentMethod}</p>
+                </div>
+              </div>
+              
+              {affiliateInfo && (
+                <div className="affiliate-review-section">
+                  <h3>Affiliate Support</h3>
+                  <div className="affiliate-review">
+                    <p>Supporting <strong>{affiliateInfo.full_name}</strong></p>
+                    <p>Commission: <strong>GH₵ {commissionAmount.toFixed(2)}</strong></p>
+                  </div>
+                </div>
+              )}
+            </div>
+            
+            <div className="checkout-modal-actions">
+              <button 
+                className="btn btn-secondary"
+                onClick={() => setShowCheckoutModal(false)}
+                disabled={loading}
+              >
+                Cancel
+              </button>
+              <button 
+                className="btn btn-primary"
+                onClick={handleSubmit}
+                disabled={loading}
+              >
+                {loading ? (
+                  <>
+                    <div className="loading-spinner-small"></div>
+                    Processing Order...
+                  </>
+                ) : (
+                  `Confirm & Pay GH₵ ${totalAmount.toFixed(2)}`
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Sticky Mobile Checkout Bar - Only shows on mobile */}
+      <div className="checkout-sticky-bar">
+        <div className="sticky-summary">
+          <div className="total-amount">
+            <span>Total Amount:</span>
+            <strong>GH₵ {totalAmount.toFixed(2)}</strong>
+          </div>
+          <div className="stock-status">
+            {stockVerification.verified ? (
+              <div className="status-verified">
+                <Package size={14} />
+                <span>Ready to order</span>
+              </div>
+            ) : (
+              <div className="status-issues">
+                <AlertCircle size={14} />
+                <span>Stock issues</span>
+              </div>
+            )}
+          </div>
+        </div>
+        <button 
+          type="button"
+          className="sticky-checkout-btn"
+          disabled={loading || !stockVerification.verified}
+          onClick={handleCheckoutClick}
+        >
+          {loading ? (
+            <>
+              <div className="loading-spinner-small"></div>
+              Processing...
+            </>
+          ) : (
+            `Review Order - GH₵ ${totalAmount.toFixed(2)}`
+          )}
+        </button>
       </div>
     </div>
   );
